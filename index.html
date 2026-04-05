@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Học tiếng Anh: Modern Company Operations</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    
+    <style>
+        /* Toàn bộ UI dùng font Arial thẳng, dễ đọc */
+        * {
+            font-family: Arial, Helvetica, sans-serif !important;
+            font-style: normal !important;
+        }
+
+        body { 
+            background-color: #f1f5f9; 
+            height: 100vh; 
+            overflow: hidden; 
+            margin: 0;
+            color: #1e293b;
+        }
+
+        /* Nội dung bài đọc/văn bản cột trái - Size chuẩn 1.1rem */
+        .article-content, .article-content p, .article-content span { 
+            font-family: 'Merriweather', serif !important; 
+            line-height: 1.8; 
+            font-size: 1.1rem; 
+        }
+
+        .scroll-container { 
+            height: calc(100vh - 220px); 
+            overflow-y: auto; 
+        }
+        .scroll-container::-webkit-scrollbar { width: 6px; }
+        .scroll-container::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+
+        /* Khung Tiếng Việt Luyện Dịch */
+        .translation-prompt-box { 
+            background-color: #5850ec; 
+            border-radius: 9999px; 
+            padding: 1.2rem 2.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            display: inline-block;
+            width: 100%;
+        }
+
+        .vi-translation-text { 
+            color: #ffffff; 
+            font-weight: 700; 
+            font-size: 1.25rem; 
+            line-height: 1.4;
+        }
+
+        /* Nút điều hướng */
+        .nav-pill { 
+            transition: all 0.3s; 
+            cursor: pointer; 
+            white-space: nowrap; 
+            font-weight: 700 !important; 
+            color: #4338ca;
+            border: 1px solid #e2e8f0;
+            background-color: #ffffff;
+            font-size: 1rem;
+        }
+        .nav-pill:hover { background-color: #f1f5f9; }
+        .nav-pill.active {
+            background-color: #5850ec !important;
+            color: white !important;
+            box-shadow: 0 4px 12px rgba(88, 80, 236, 0.3);
+            border-color: #5850ec !important;
+        }
+
+        /* Khung nhập liệu Grammar (Pill tím mỏng) */
+        .grammar-input {
+            display: inline-block;
+            min-width: 200px;
+            padding: 2px 25px; /* Chiều cao mỏng bằng 2/3 bản cũ */
+            border: none;
+            border-radius: 9999px;
+            outline: none;
+            text-align: center;
+            font-weight: 700;
+            color: white;
+            margin: 12px 15px; /* Cách xa chữ để dễ nhìn */
+            font-size: 1.15rem;
+            background-color: #5850ec; 
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            vertical-align: middle; 
+            line-height: 1.5;
+        }
+        .grammar-input::placeholder { color: rgba(255,255,255,0.4); font-weight: 400; font-size: 0.9rem; }
+        .grammar-input.orange-sample { background-color: #f97316; }
+
+        /* Card bài tập (Nền trắng) */
+        .grammar-item-card {
+            background-color: white;
+            border-radius: 2.5rem;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .writing-input {
+            width: 100%;
+            padding: 18px 25px;
+            border: 2px solid #e2e8f0;
+            border-radius: 9999px;
+            outline: none;
+            transition: all 0.2s;
+            font-size: 1.15rem;
+            background-color: white;
+        }
+        
+        .header-title { font-weight: 700 !important; font-size: 1.8rem; }
+
+        #global-submit-btn {
+            font-weight: 700 !important;
+            text-transform: uppercase !important;
+            height: 60px;
+            background-color: #c2410c;
+            color: white;
+            border-radius: 12px;
+            padding: 0 3rem;
+            font-size: 1.1rem;
+        }
+
+        /* Bảng Grammar - Đồng bộ 1.25rem cho tất cả cột */
+        .grammar-table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        .grammar-table th { background-color: #5850ec; color: white; padding: 15px; text-align: center; border: 1px solid #cbd5e1; text-transform: uppercase; font-size: 1rem; }
+        .grammar-table td { 
+            padding: 18px; 
+            border: 1px solid #cbd5e1; 
+            vertical-align: middle; 
+            font-size: 1.25rem !important; /* Chữ đều nhau */
+            color: #1e293b;
+            line-height: 1.4;
+        }
+        .grammar-table td:first-child { font-weight: 700; color: #5850ec; text-align: center; width: 140px; }
+        .grammar-table td:nth-child(2) { 
+            font-style: italic; 
+            font-weight: 700; 
+            white-space: nowrap; /* Không xuống hàng cấu trúc */
+        }
+        .grammar-table tr:nth-child(even) { background-color: #f8fafc; }
+        
+        /* Grid Layout đặc biệt cho tab Grammar (65/35) */
+        .grammar-grid { grid-template-columns: 1fr; }
+        @media (min-width: 1024px) {
+            .grammar-grid { grid-template-columns: 65% 35% !important; }
+        }
+
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .correct-bg { background-color: #ecfdf5; border-left: 8px solid #10b981; }
+        .wrong-bg { background-color: #fef2f2; border-left: 8px solid #ef4444; }
+
+        .vocab-blur-active {
+            filter: blur(6px);
+            pointer-events: none;
+            user-select: none;
+            opacity: 0.5;
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="flex flex-col">
+    <!-- Header -->
+    <header class="bg-[#c2410c] text-white p-4 md:px-12 flex flex-col md:flex-row justify-between items-center shrink-0 shadow-md">
+        <div class="overflow-hidden w-full md:w-auto text-center md:text-left">
+            <h1 id="main-title" class="header-title uppercase tracking-tight">LANGUAGE LEARNING CENTER</h1>
+            <p id="sub-title" class="text-orange-100 text-xs md:text-sm font-bold opacity-90 uppercase tracking-widest">Professional English Course</p>
+        </div>
+        <div class="hidden lg:block">
+            <span class="bg-white/20 px-5 py-1.5 rounded-full text-[11px] font-bold tracking-tighter uppercase border border-white/30">Session 1: Operations & Grammar</span>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="bg-white p-3 border-b border-gray-200 flex justify-center gap-2 md:gap-4 shadow-sm shrink-0 overflow-x-auto no-scrollbar">
+        <button onclick="switchLesson(0)" class="nav-pill px-6 py-2.5 rounded-full shadow-sm active" id="btn-0">Từ vựng</button>
+        <button onclick="switchLesson(1)" class="nav-pill px-6 py-2.5 rounded-full shadow-sm" id="btn-1">Grammar</button>
+        <button onclick="switchLesson(2)" class="nav-pill px-6 py-2.5 rounded-full shadow-sm" id="btn-2">Bài luyện đọc 1</button>
+        <button onclick="switchLesson(3)" class="nav-pill px-6 py-2.5 rounded-full shadow-sm" id="btn-3">Bài luyện đọc 2</button>
+        <button onclick="switchLesson(4)" class="nav-pill px-6 py-2.5 rounded-full shadow-sm" id="btn-4">Bài luyện đọc 3</button>
+        <button onclick="switchLesson(5)" class="nav-pill px-6 py-2.5 rounded-full shadow-sm" id="btn-5">Từ vựng bài nghe</button>
+        <button onclick="switchLesson(6)" class="nav-pill px-6 py-2.5 rounded-full shadow-sm" id="btn-6">Bài luyện nghe</button>
+        <button onclick="switchLesson(7)" class="nav-pill px-6 py-2.5 rounded-full shadow-sm" id="btn-7">Luyện phản xạ từ vựng</button>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-container" class="flex-grow grid grid-cols-1 lg:grid-cols-2 overflow-hidden bg-white">
+        <!-- Left Column -->
+        <section class="scroll-container p-6 md:p-10 border-r border-gray-100 bg-white fade-in" id="left-column">
+            <div class="flex items-center gap-2 mb-6 text-orange-600 border-b-2 border-orange-50 pb-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832(5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                <h3 id="left-heading" class="font-bold uppercase tracking-widest text-sm text-slate-500">Nội dung học tập</h3>
+            </div>
+            <article id="passage-content" class="article-content text-gray-800 space-y-6">
+                <!-- JS Inject -->
+            </article>
+        </section>
+
+        <!-- Right Column -->
+        <section class="scroll-container p-6 md:p-10 bg-slate-50/50 fade-in" id="right-column">
+            <div class="flex items-center gap-2 mb-6 text-indigo-600 border-b-2 border-indigo-50 pb-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                <h3 id="right-title" class="font-bold uppercase tracking-widest text-sm text-slate-500">Phần làm bài</h3>
+            </div>
+            <div id="content-box" class="space-y-10 pb-10">
+                <!-- JS Inject -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="shrink-0 bg-white border-t p-4 md:px-12 flex flex-col md:flex-row justify-between items-center gap-6 shadow-inner">
+        <div id="input-area" class="flex flex-col md:flex-row items-center gap-6 w-full md:w-auto">
+            <input type="text" id="user-name" class="w-full md:w-[400px] p-4 border-2 border-orange-200 rounded-xl text-center font-bold text-xl outline-none focus:border-orange-500 shadow-sm" placeholder="HỌ VÀ TÊN CỦA BẠN...">
+            <button id="global-submit-btn" onclick="handleGlobalSubmit()" class="w-full md:w-auto px-16 shadow-lg uppercase">Nộp Toàn Bộ Bài Làm</button>
+        </div>
+        <div id="result-status" class="hidden">
+            <div class="flex items-center gap-6 bg-indigo-700 text-white px-10 py-4 rounded-2xl shadow-xl border-2 border-white/20">
+                <p class="font-bold text-lg tracking-tight uppercase">ĐÃ NỘP BÀI THÀNH CÔNG</p>
+                <div class="w-px h-8 bg-white/30"></div>
+                <p class="text-[10px] font-bold uppercase opacity-80 max-w-[150px]">Xem kết quả ở các Tab bài học</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        emailjs.init("eE_LKbw1zMcbYCKzX");
+        let isGlobalSubmitted = false;
+        let currentLessonIndex = 0; 
+        let isListeningVocabBlurred = false;
+
+        function speak(text) {
+            if (!window.speechSynthesis) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.9;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // --- HÀM HỖ TRỢ CHẤM ĐIỂM ---
+        function isCorrectText(user, correct) {
+            if(!user || !correct) return false;
+            const cUser = user.toLowerCase().replace(/[.,!?;:]/g, '').replace(/['’]/g, "").replace(/\s+/g, ' ').trim();
+            const cCorrect = correct.toLowerCase().replace(/[.,!?;:]/g, '').replace(/['’]/g, "").replace(/\s+/g, ' ').trim();
+            return cUser === cCorrect;
+        }
+        
+        // --- DỮ LIỆU TỪ VỰNG MASTER ---
+        const vocabContentData = [
+            {
+                sectionTitle: "Từ vựng bài đọc 1",
+                words: [
+                    "Career path /kəˈrɪr pæθ/ (n): Con đường sự nghiệp",
+                    "Significant /sɪɡˈnɪfɪkənt/ (a): Quan trọng",
+                    "Impact sth /ˈɪmpækt ˈsʌmθɪŋ/ (v): Ảnh hưởng",
+                    "Individual /ˌɪndɪˈvɪdʒuəl/ (n): Cá nhân",
+                    "Various /ˈveriəs/ (a): Đa dạng",
+                    "Influence /ˈɪnfluəns/ (v): Ảnh hưởng",
+                    "Factor /ˈfæktər/ (n): Yếu tố",
+                    "Personal /ˈpɜːrsənl/ (a): (Thuộc về) Cá nhân",
+                    "Interest /ˈɪntrəst/ (n): Sở thích",
+                    "Market demand /ˈmɑːrkɪt dɪˈmænd/ (n): Nhu cầu thị trường",
+                    "Essential /ɪˈsenʃl/ (a): Thiết yếu",
+                    "Align with /əˈlaɪn wɪð/ (phrs): Phù hợp với",
+                    "Strength /streŋkθ/ (n): Điểm mạnh",
+                    "Ensure /ɪnˈʃʊr/ (v): Đảm bảo",
+                    "Long-term /ˌlɔːŋ ˈtɜːrm/ (a): Dài hạn",
+                    "Satisfaction /ˌsætɪsˈfækʃn/ (n): Sự hài lòng",
+                    "Field /fiːld/ (n): Lĩnh vực",
+                    "Technology /tekˈnɑːlədʒi/ (n): Công nghệ",
+                    "Advancement /ədˈvænsmənt/ (n): Sự phát triển",
+                    "Growing /ˈɡroʊɪŋ/ (a): (Đang) gia tăng",
+                    "Professional /prəˈfeʃənl/ (n): Chuyên gia",
+                    "Expertise /ˌekspɜːrˈtiːz/ (n): Kiến thức chuyên môn",
+                    "Software development /ˈsɔːftwer dɪˈveləpmənt/ (n): Sự phát triển phần mềm",
+                    "Cybersecurity /ˌsaɪbərsɪˈkjʊrəti/ (n): An ninh mạng",
+                    "Data analysis /ˈdeɪtə əˈnæləsɪs/ (n): Phân tích dữ liệu",
+                    "Offer /ˈɔːfər/ (v): Cung cấp",
+                    "Salary /ˈsæləri/ (n): Lương",
+                    "Growth /ɡroʊθ/ (n): Sự phát triển",
+                    "Promising /ˈprɑːmɪsɪŋ/ (a): Đầy triển vọng",
+                    "Healthcare /ˈhelθker/ (n): Chăm sóc sức khỏe",
+                    "Nursing /ˈnɜːrsɪŋ/ (n): Ngành điều dưỡng",
+                    "Medical research /ˈmedɪkl rɪˈsɜːrtʃ/ (n): Nghiên cứu y học",
+                    "Healthcare administration /ˈhelθker ədˌmɪnɪˈstreɪʃn/ (n): Quản lý y tế",
+                    "Meaningful /ˈmiːnɪŋfl/ (a): Có ý nghĩa",
+                    "Have an impact on /hæv ən ˈɪmpækt ɑːn/ (phrs): Có sự tác động đến",
+                    "Industry /ˈɪndəstri/ (n): Ngành công nghiệp",
+                    "Job stability /dʒɑːb stəˈbɪləti/ (n): Sự ổn định công việc",
+                    "Growth potential /ɡroʊθ pəˈtenʃl/ (n): Tiềm năng phát triển",
+                    "Vital /ˈvaɪtl/ (a): Quan trọng",
+                    "Sector /ˈsektər/ (n): Ngành",
+                    "Rewarding /rɪˈwɔːrdɪŋ/ (a): Đáng giá, đáng làm",
+                    "Teacher /ˈtiːtʃər/ (n): Giáo viên",
+                    "School administrator /skuːl ədˈmɪnɪstreɪtər/ (n): Quản lý trường học",
+                    "Education consultant /ˌedʒuˈkeɪʃn kənˈsʌltənt/ (n): Tư vấn giáo dục",
+                    "Crucial /ˈkruːʃl/ (a): Quan trọng",
+                    "Shape /ʃeɪp/ (v): Định hình",
+                    "Despite + N/V-ing /dɪˈspaɪt/ (prep): Mặc dù",
+                    "Fulfilling /fʊlˈfɪlɪŋ/ (a): Mang lại sự hài lòng",
+                    "Professional development /prəˈfeʃənl dɪˈveləpmənt/ (n): Phát triển nghề nghiệp",
+                    "Entrepreneurship /ˌɑːntrəprəˈnɜːrʃɪp/ (n): Khởi nghiệp",
+                    "Alternative /ɔːlˈtɜːrnətɪv/ (a): Thay thế",
+                    "Attract /əˈtrækt/ (v): Thu hút",
+                    "Business /ˈbɪznəs/ (n): Việc kinh doanh, doanh nghiệp",
+                    "Involve /ɪnˈvɑːlv/ (v): Bao gồm",
+                    "Risk /rɪsk/ (n): Rủi ro",
+                    "Potential /pəˈtenʃl/ (n,a): Tiềm năng",
+                    "Reward /rɪˈwɔːrd/ (n): Phần thưởng",
+                    "Entrepreneur /ˌɑːntrəprəˈnɜːr/ (n): Doanh nhân",
+                    "Innovate /ˈɪnəveɪt/ (v): Đổi mới",
+                    "Benefit /ˈbenɪfɪt/ (v): Có lợi cho",
+                    "Society /səˈsaɪəti/ (n): Xã hội"
+                ]
+            },
+            {
+                sectionTitle: "Từ vựng bài đọc 2",
+                words: [
+                    "Discrimination /dɪˌskrɪmɪˈneɪʃn/ (n): Sự phân biệt đối xử",
+                    "Care for /ker fɔːr/ (v): Chăm sóc cho ...",
+                    "Lack of /læk əv/ (phrs): Sự thiếu hụt ....",
+                    "Training /ˈtreɪnɪŋ/ (n): Sự đào tạo",
+                    "Account for /əˈkaʊnt fɔːr/ (phrs): Chiếm, đóng góp",
+                    "Annual /ˈænjuəl/ (a): Hàng năm",
+                    "Revenue /ˈrevənuː/ (n): Doanh thu",
+                    "Figure /ˈfɪɡjər/ (n): Con số",
+                    "Rise /raɪz/ (v): Tăng",
+                    "Official /əˈfɪʃl/ (n): Quan chức",
+                    "Turn out /tɜːrn aʊt/ (phrs): Hóa ra",
+                    "Earn /ɜːrn/ (v): Kiếm được",
+                    "Advanced degree /ədˈvænst dɪˈɡriː/ (n): Bằng cấp cao",
+                    "Corporate /ˈkɔːrpərət/ (n): Doanh nghiệp",
+                    "Obstacle /ˈɑːbstəkl/ (n): Trở ngại",
+                    "Exclude /ɪkˈskluːd/ (v): Loại trừ",
+                    "Executive suite /ɪɡˈzekjətɪv swiːt/ (n): Ban lãnh đạo cấp cao",
+                    "Chairman of the board /ˈtʃermən əv ðə bɔːrd/ (n): Chủ tịch hội đồng quản trị",
+                    "Go out on one’s own /ɡoʊ aʊt ɑːn wʌnz oʊn/ (phrs): Tự kinh doanh",
+                    "Consider + V-ing /kənˈsɪdər/ (v): Xem xét",
+                    "Found /faʊnd/ (v): Thành lập",
+                    "Housewife /ˈhaʊswaɪf/ (n): Nội trợ",
+                    "Degree /dɪˈɡriː/ (n): Bằng cấp",
+                    "Engineering /ˌendʒɪˈnɪrɪŋ/ (n): Kỹ thuật",
+                    "Product /ˈprɑːdʌkt/ (n): Sản phẩm",
+                    "Software /ˈsɔːftwer/ (n): Phần mềm",
+                    "Keep tabs on /kiːp tæbz ɑːn/ (phrs): Theo dõi sát sao",
+                    "Newspaper carrier /ˈnuːzpeɪpər ˈkæriər/ (n): Người giao báo",
+                    "Cash /kæʃ/ (n): Tiền mặt",
+                    "Succeed /səkˈsiːd/ (v): Thành công",
+                    "System /ˈsɪstəm/ (n): Hệ thống",
+                    "Hire /ˈhaɪər/ (v): Thuê",
+                    "Graduate /ˈɡrædʒuət/ (n): Sinh viên tốt nghiệp",
+                    "Additional /əˈdɪʃənl/ (a): Thêm",
+                    "Market /ˈmɑːrkɪt/ (v): Tiếp thị",
+                    "Sell /sel/ (v): Bán",
+                    "Employee /ɪmˈplɔɪiː/ (n): Nhân viên",
+                    "Own /oʊn/ (v): Sở hữu",
+                    "Stock /stɑːk/ (n): Cổ phiếu",
+                    "Fail /feɪl/ (v): Thất bại",
+                    "Hurdle /ˈhɜːrdl/ (n): Trở ngại",
+                    "Especially /ɪˈspeʃəli/ (adv): Đặc biệt",
+                    "Raise money /reɪz ˈmʌni/ (phrs): Gây vốn",
+                    "Finance /ˈfaɪnæns/ (n): Tài chính",
+                    "Be dominated by /bi ˈdɑːmɪneɪtɪd baɪ/ (phrs): Bị chi phối bởi ...",
+                    "Attitude /ˈætɪtuːd/ (n): Thái độ"
+                ]
+            },
+            {
+                sectionTitle: "Từ vựng bài đọc 3",
+                words: [
+                    "Advance /ədˈvæns/ (v): Tiến bộ, phát triển",
+                    "Evolve /ɪˈvɑːlv/ (v): Tiến triển, phát triển",
+                    "Landscape /ˈlændskeɪp/ (n): Bức tranh tổng thể, toàn cảnh",
+                    "Transformation /ˌtrænsfərˈmeɪʃn/ (n): Sự chuyển đổi",
+                    "Rapid /ˈræpɪd/ (a): Nhanh chóng",
+                    "Global /ˈɡloʊbl/ (a): Toàn cầu",
+                    "Challenge /ˈtʃælɪndʒ/ (n): Thách thức",
+                    "Undergo /ˌʌndərˈɡoʊ/ (v): Trải qua",
+                    "Significant /sɪɡˈnɪfɪkənt/ (a): Đáng kể, quan trọng",
+                    "Exist /ɪɡˈzɪst/ (v): Tồn tại",
+                    "Require /rɪˈkwaɪər/ (v): Yêu cầu, đòi hỏi",
+                    "Blend of /blend əv/ (phrs): Sự kết hợp của",
+                    "Adaptability /əˌdæptəˈbɪləti/ (n): Khả năng thích nghi",
+                    "Creativity /ˌkriːeɪˈtɪvəti/ (n): Sự sáng tạo",
+                    "Continuous /kənˈtɪnjuəs/ (a): Liên tục",
+                    "Learning /ˈlɜːrnɪŋ/ (n): Việc học",
+                    "Traditional /trəˈdɪʃənl/ (a): (Thuộc về) Truyền thống",
+                    "Notion /ˈnoʊʃn/ (n): Quan niệm",
+                    "Career path /kəˈrɪr pæθ/ (n): Con đường sự nghiệp",
+                    "Obsolete /ˌɑːbsəˈliːt/ (a): Lỗi thời",
+                    "Concept /ˈkɑːnsept/ (n): Khái niệm",
+                    "Career portfolio /kəˈrɪr pɔːrtˈfoʊlioʊ/ (n): Hồ sơ nghề nghiệp",
+                    "Pursue /pərˈsuː/ (v): Theo đuổi",
+                    "Profession /prəˈfeʃn/ (n): Nghề nghiệp",
+                    "Emerging /ɪˈmɜːrdʒɪŋ/ (a): Mới nổi",
+                    "Field /fiːld/ (n): Lĩnh vực",
+                    "Artificial intelligence (AI) /ˌɑːrtɪˈfɪʃl ɪnˈtelɪdʒəns/ (n): Trí tuệ nhân tạo",
+                    "Renewable energy /rɪˈnuːəbl ˈenərdʒi/ (n): Năng lượng tái tạo",
+                    "Biotechnology /ˌbaɪoʊtekˈnɑːlədʒi/ (n): Công nghệ sinh học",
+                    "Expected /ɪkˈspektɪd/ (a): Được kỳ vọng",
+                    "Drive /draɪv/ (v): Thúc đẩy",
+                    "Job creation /dʒɑːb kriˈeɪʃn/ (n): Sự tạo ra việc làm",
+                    "Decade /ˈdekeɪd/ (n): Thập kỷ",
+                    "Demand /dɪˈmænd/ (v): Đòi hỏi",
+                    "Foundation /faʊnˈdeɪʃn/ (n): Nền tảng",
+                    "STEM /stem/ (n): Khoa học, công nghệ, kỹ thuật, toán học",
+                    "Discipline /ˈdɪsəplɪn/ (n): Ngành học",
+                    "Critical thinking /ˈkrɪtɪkl ˈθɪŋkɪŋ/ (n): Tư duy phản biện",
+                    "Overstate /ˌoʊvərˈsteɪt/ (v): Nói quá",
+                    "Soft skills /sɔːft skɪlz/ (n): Kỹ năng mềm",
+                    "Emotional intelligence /ɪˈmoʊʃənl ɪnˈtelɪdʒəns/ (n): Trí tuệ cảm xúc",
+                    "Communication /kəˌmjuːnɪˈkeɪʃn/ (n): Sự giao tiếp",
+                    "Cultural competence /ˈkʌltʃərəl ˈkɑːmpɪtəns/ (n): Năng lực văn hóa (Khả năng hiểu + giao tiếp với những người đến từ nền văn hóa khác)",
+                    "Crucial /ˈkruːʃl/ (a): Rất quan trọng",
+                    "Interconnected /ˌɪntərkəˈnektɪd/ (a): Liên kết với nhau",
+                    "Workforce /ˈwɜːrkfɔːrs/ (n): Lực lượng lao động",
+                    "Gig economy /ɡɪɡ ɪˈkɑːnəmi/ (n): Nền kinh tế việc làm tự do",
+                    "Remote work /rɪˈmoʊt wɜːrk/ (n): Làm việc từ xa",
+                    "Reshape /ˌriːˈʃeɪp/ (v): Định hình lại",
+                    "Employment /ɪmˈplɔɪmənt/ (n): Việc làm",
+                    "Model /ˈmɑːdl/ (n): Mô hình",
+                    "Independent contractor /ˌɪndɪˈpendənt ˈkɑːntræktər/ (n): Người làm việc tự do theo hợp đồng",
+                    "Freelancer /ˈfriːlænsər/ (n): Người làm việc tự do",
+                    "Manage /ˈmænɪdʒ/ (v): Quản lý",
+                    "Project /ˈprɑːdʒekt/ (n): Dự án",
+                    "Simultaneously /ˌsaɪmlˈteɪniəsli/ (adv): Đồng thời",
+                    "Shift /ʃɪft/ (n): Sự thay đổi",
+                    "Necessitate /nəˈsesɪteɪt/ (v): Đòi hỏi, khiến cần",
+                    "Entrepreneurial /ˌɑːntrəprəˈnɜːriəl/ (a): Thuộc doanh nhân",
+                    "Self-motivation /self ˌmoʊtɪˈveɪʃn/ (n): Sự tự tạo động lực",
+                    "Navigate /ˈnævɪɡeɪt/ (v): Xoay xở, điều hướng",
+                    "Diverse /daɪˈvɜːrs/ (a): Đa dạng",
+                    "Lifelong learning /ˌlaɪflɔːŋ ˈlɜːrnɪŋ/ (n): Học tập suốt đời",
+                    "Paramount /ˈpærəmaʊnt/ (a): Quan trọng nhất",
+                    "Relevant /ˈreləvənt/ (a): Liên quan",
+                    "Job market /dʒɑːb ˈmɑːrkɪt/ (n): Thị trường việc làm",
+                    "Automation /ˌɔːtəˈmeɪʃn/ (n): Tự động hóa",
+                    "Routine /ruːˈtiːn/ (a): Thường xuyên, lặp lại",
+                    "Task /tæsk/ (n): Nhiệm vụ",
+                    "Likely /ˈlaɪkli/ (a): Có khả năng",
+                    "Emphasize /ˈemfəsaɪz/ (v): Nhấn mạnh",
+                    "Uniquely /juˈniːkli/ (adv): Một cách độc đáo",
+                    "Empathy /ˈempəθi/ (n): Sự đồng cảm",
+                    "Complex /kəmˈpleks/ (a): Phức tạp",
+                    "Upskill /ˈʌpskɪl/ (v): Nâng cao kỹ năng",
+                    "Reskill /ˌriːˈskɪl/ (v): Học kỹ năng mới",
+                    "Adapt /əˈdæpt/ (v): Thích nghi",
+                    "Industry /ˈɪndəstri/ (n): Ngành công nghiệp",
+                    "Demand /dɪˈmænd/ (n): Nhu cầu",
+                    "Uncertain /ʌnˈsɜːrtn/ (a): Không chắc chắn",
+                    "Opportunity /ˌɑːpərˈtuːnəti/ (n): Cơ hội",
+                    "Unprecedented /ʌnˈpresɪdentɪd/ (a): Chưa từng có",
+                    "Innovation /ˌɪnəˈveɪʃn/ (n): Sự đổi mới",
+                    "Personal growth /ˈpɜːrsənl ɡroʊθ/ (n): Phát triển cá nhân",
+                    "Cultivate /ˈkʌltɪveɪt/ (v): Nuôi dưỡng",
+                    "Growth mindset /ɡroʊθ ˈmaɪndset/ (n): Tư duy phát triển",
+                    "Embrace /ɪmˈbreɪs/ (v): Đón nhận",
+                    "Technological literacy /ˌteknəˈlɑːdʒɪkl ˈlɪtərəsi/ (n): Hiểu biết công nghệ",
+                    "Develop /dɪˈveləp/ (v): Phát triển",
+                    "Skill set /skɪl set/ (n): Bộ kỹ năng",
+                    "Position /pəˈzɪʃn/ (v): Định vị",
+                    "Dynamic /daɪˈnæmɪk/ (a): Năng động, thay đổi",
+                    "Career landscape /kəˈrɪr ˈlændskeɪp/ (n): Bối cảnh nghề nghiệp"
+                ]
+            }
+        ];
+
+        // --- HÀM TỰ ĐỘNG SINH 100 CÂU HỎI TỪ VỰNG ---
+        function generate100VocabQuestions(contentArray) {
+            let allWords = [];
+            contentArray.forEach(sec => {
+                sec.words.forEach(item => {
+                    const parts = item.split(':');
+                    const termPart = parts[0].trim();
+                    const vie = parts[1].trim();
+                    
+                    let eng = termPart;
+                    const slashIndex = termPart.indexOf('/');
+                    if (slashIndex !== -1) {
+                        eng = termPart.substring(0, slashIndex).trim();
+                    }
+                    allWords.push({ eng, vie });
+                });
+            });
+            
+            // Có tổng cộng khoảng 170 từ. Ta quét ngược từ dưới lên (ưu tiên bài đọc 3 và 2 - những từ khó nhất)
+            let selectedWords = [];
+            for(let i = 0; i < 100; i++) {
+                if (allWords.length - 1 - i >= 0) {
+                    selectedWords.push(allWords[allWords.length - 1 - i]);
+                }
+            }
+            
+            return selectedWords.map((wordObj, index) => {
+                let wrongOptions = allWords.filter(w => w.eng !== wordObj.eng);
+                
+                // Chọn ngẫu nhiên có kiểm soát (deterministic random) để các đáp án không bị đảo vị trí khi render lại
+                let opt1 = wrongOptions[(index * 13) % wrongOptions.length].eng;
+                let opt2 = wrongOptions[(index * 17 + 7) % wrongOptions.length].eng;
+                let opt3 = wrongOptions[(index * 23 + 11) % wrongOptions.length].eng;
+                
+                let options = Array.from(new Set([wordObj.eng, opt1, opt2, opt3]));
+                while(options.length < 4) {
+                    options.push(wrongOptions[Math.floor(Math.random() * wrongOptions.length)].eng);
+                    options = Array.from(new Set(options)); // Đảm bảo không trùng lặp
+                }
+                
+                // Sắp xếp các lựa chọn theo Alphabet để cố định vị trí
+                options.sort((a, b) => a.localeCompare(b));
+                
+                let ansChar = String.fromCharCode(65 + options.indexOf(wordObj.eng));
+                
+                return {
+                    q: `“${wordObj.vie}” là từ/cụm từ nào?`,
+                    options: options,
+                    ans: ansChar,
+                    exp: `${wordObj.eng}: ${wordObj.vie}`
+                };
+            });
+        }
+
+        const generatedVocab100Questions = generate100VocabQuestions(vocabContentData);
+
+        // --- CẤU TRÚC LOGIC BÀI HỌC ---
+        const reflexVocabList = [
+            "Career path", "Significant", "Impact", "Individual", "Various", "Influence", "Factor", "Personal", "Interest", "Market demand", 
+            "Essential", "Align with", "Strength", "Ensure", "Long-term", "Satisfaction", "Field", "Technology", "Advancement", "Growing", 
+            "Professional", "Expertise", "Software development", "Cybersecurity", "Data analysis", "Offer", "Salary", "Growth", "Promising", 
+            "Healthcare", "Nursing", "Medical research", "Healthcare administration", "Meaningful", "Industry", "Job stability", "Growth potential", 
+            "Vital", "Sector", "Rewarding", "Teacher", "School administrator", "Education consultant", "Crucial", "Shape", "Fulfilling", 
+            "Professional development", "Entrepreneurship", "Alternative", "Attract", "Business", "Involve", "Risk", "Potential", "Reward", 
+            "Entrepreneur", "Innovate", "Benefit", "Society", "Discrimination", "Care for", "Lack of", "Training", "Account for", "Annual", 
+            "Revenue", "Figure", "Rise", "Official", "Turn out", "Earn", "Advanced degree", "Corporate", "Obstacle", "Exclude", "Executive suite", 
+            "Chairman of the board", "Consider", "Found", "Housewife", "Degree", "Engineering", "Product", "Software", "Keep tabs on", 
+            "Newspaper carrier", "Cash", "Succeed", "System", "Hire", "Graduate", "Additional", "Market", "Sell", "Employee", "Own", "Stock", 
+            "Fail", "Hurdle", "Especially", "Raise money", "Finance", "Attitude", "Advance", "Evolve", "Landscape", "Transformation", "Rapid", 
+            "Global", "Challenge", "Undergo", "Exist", "Require", "Blend of", "Adaptability", "Creativity", "Continuous", "Learning", "Traditional", 
+            "Notion", "Obsolete", "Concept", "Career portfolio", "Pursue", "Profession", "Emerging", "Artificial intelligence", "Renewable energy", 
+            "Biotechnology", "Expected", "Drive", "Job creation", "Decade", "Demand", "Foundation", "STEM", "Discipline", "Critical thinking", 
+            "Overstate", "Soft skills", "Emotional intelligence", "Communication", "Cultural competence", "Interconnected", "Workforce", 
+            "Gig economy", "Remote work", "Reshape", "Employment", "Model", "Independent contractor", "Freelancer", "Manage", "Project", 
+            "Simultaneously", "Shift", "Necessitate", "Entrepreneurial", "Self-motivation", "Navigate", "Diverse", "Lifelong learning", "Paramount", 
+            "Relevant", "Job market", "Automation", "Routine", "Task", "Likely", "Emphasize", "Uniquely", "Empathy", "Complex", "Upskill", "Reskill", 
+            "Adapt", "Uncertain", "Opportunity", "Unprecedented", "Innovation", "Cultivate", "Growth mindset", "Embrace", "Technological literacy", 
+            "Develop", "Skill set", "Position", "Dynamic", "Career landscape", "Go out for", "Have to", "Take", "Save", "Try", "For a while", 
+            "Breathe", "Traffic pollution", "Go back to", "Keep", "Public transport", "Route", "Avoid", "It must be", "Country", "Lovely", 
+            "Wonderful", "The feeling of", "Freedom", "Wear", "Tracksuit", "Trainers"
+        ];
+
+        function buildReflexQuestions(count) {
+            let shuffled = [...reflexVocabList].sort(() => 0.5 - Math.random());
+            let selected = shuffled.slice(0, count);
+            return selected.map(word => {
+                let wrongOptions = shuffled.filter(w => w !== word).sort(() => 0.5 - Math.random()).slice(0, 3);
+                let options = [word, ...wrongOptions].sort(() => 0.5 - Math.random());
+                let ansChar = String.fromCharCode(65 + options.indexOf(word));
+                return {
+                    q: word, 
+                    options: options,
+                    ans: ansChar,
+                    exp: "Từ vựng được đọc là: " + word
+                };
+            });
+        }
+
+        let reflexTimerInterval = null;
+        let reflexTimeLeft = 4; // 4s per question
+        let currentReflexRound = -1; // -1 means viewing round selection
+
+        function startReflexGame(roundIdx) {
+            const lesson = lessons[7];
+            currentReflexRound = roundIdx;
+            lesson.rounds[roundIdx].isStarted = true;
+            lesson.rounds[roundIdx].currentIndex = 0;
+            renderView();
+            startReflexQuestion();
+        }
+
+        function startReflexQuestion() {
+            const lesson = lessons[7];
+            const roundData = lesson.rounds[currentReflexRound];
+            
+            if (roundData.currentIndex >= 40) {
+                roundData.completed = true;
+                renderView();
+                return;
+            }
+            
+            speak(roundData.questions[roundData.currentIndex].q);
+            reflexTimeLeft = 4;
+            clearInterval(reflexTimerInterval);
+            
+            const timerEl = document.getElementById('reflex-timer');
+            if(timerEl) timerEl.innerText = reflexTimeLeft + 's';
+            
+            reflexTimerInterval = setInterval(() => {
+                reflexTimeLeft--;
+                const timerEl = document.getElementById('reflex-timer');
+                if(timerEl) timerEl.innerText = reflexTimeLeft + 's';
+                
+                if (reflexTimeLeft <= 0) {
+                    clearInterval(reflexTimerInterval);
+                    handleReflexAnswer(null); // time's up
+                }
+            }, 1000);
+        }
+
+        function handleReflexAnswer(ans) {
+            clearInterval(reflexTimerInterval);
+            const lesson = lessons[7];
+            const roundData = lesson.rounds[currentReflexRound];
+            
+            lesson.studentAnswers[currentReflexRound][roundData.currentIndex] = ans;
+            roundData.currentIndex++;
+            renderView();
+            
+            if (roundData.currentIndex < 40) {
+                setTimeout(startReflexQuestion, 500);
+            } else {
+                roundData.completed = true;
+                renderView();
+            }
+        }
+
+        function returnToReflexMenu() {
+            clearInterval(reflexTimerInterval);
+            currentReflexRound = -1;
+            renderView();
+        }
+
+        const lessons = [
+            {
+                type: "vocab",
+                title: "TỔNG HỢP TỪ VỰNG CHỦ ĐỀ CAREER PATH",
+                sub: "ESSENTIAL VOCABULARY LIST",
+                content: vocabContentData,
+                questions: generatedVocab100Questions,
+                studentAnswers: new Array(100).fill(null)
+            },
+            {
+                type: "grammar_rules",
+                title: "GRAMMAR: THE CONTINUOUS PRESENT TENSE",
+                sub: "THÌ HIỆN TẠI TIẾP DIỄN",
+                content: {
+                    table: [
+                        { type: "Khẳng định", struct: "S + am/is/are + V-ing", ex: "They are learning English." },
+                        { type: "Phủ định", struct: "S + am/is/are + not + V-ing", ex: "I am not learning Math at the moment." },
+                        { type: "Nghi vấn (Yes/No)", struct: "Am/Is/Are + S + V-ing? <br>• Yes, S + am/is/are. <br>• No, S + am/is/are + not.", ex: "A: Are you going to school now? <br>B: Yes, I am." },
+                        { type: "Nghi vấn (Wh-)", struct: "WH + am/is/are + (not) + S + V-ing?<br>→ S + am/is/are + (not) + V-ing", ex: "What is she doing now?<br>→ Câu trả lời HTTD" }
+                    ],
+                    signals: [
+                        { key: "Now", val: "bây giờ (Ex: She is doing her homework now.)" },
+                        { key: "Right now", val: "ngay bây giờ (Ex: I am watching TV right now.)" },
+                        { key: "At the moment", val: "ngay lúc này (Ex: They are playing soccer at the moment.)" },
+                        { key: "At the present", val: "ngay lúc này (Ex: My parents are working at present.)" },
+                        { key: "While", val: "trong khi (Ex: While I am studying, my mother is cooking.)" }
+                    ],
+                    notes: [
+                        { title: "Chủ ngữ số nhiều đi với “ARE”. Chủ ngữ số nhiều, gồm:", items: ["You (các bạn) / We (chúng tôi, chúng ta) / They (bọn họ, chúng nó)", "Danh từ số nhiều: Là những danh từ có “s” hoặc “es” ở đuôi (Ex: Students, Classes)"] },
+                        { title: "Chủ ngữ số ít đi với “IS”. Chủ ngữ số ít, gồm:", items: ["He (anh ấy) / She (Cô ấy) / It (Nó)", "Danh từ số ít: KHÔNG CÓ “s” hoặc “es” ở đuôi (Ex: Student, Class)"] },
+                        { title: "Lưu ý thêm:", items: ["Chủ ngữ 'I' luôn đi với to be là 'AM'."] }
+                    ]
+                },
+                questions: [
+                    { q: "Chủ ngữ \"She\" đi với động từ to be nào?", options: ["Am", "Is", "Are"], ans: "B", exp: "She là chủ ngữ số ít nên đi với to be là 'Is'." },
+                    { q: "Chọn câu đúng:", options: ["She are studying now.", "She is studying now.", "She am studying now."], ans: "B", exp: "Chủ ngữ 'She' (số ít) đi với 'is' + V-ing." },
+                    { q: "Dấu hiệu nhận biết nào thuộc thì hiện tại tiếp diễn?", options: ["Every day", "Always", "Right now"], ans: "C", exp: "'Right now' (ngay bây giờ) là dấu hiệu của thì hiện tại tiếp diễn." },
+                    { q: "I ______ listening to music at the moment.", options: ["am", "is", "are"], ans: "A", exp: "Chủ ngữ 'I' luôn đi với to be 'am'." },
+                    { q: "They ______ playing football in the yard now.", options: ["isn't", "aren't", "am not"], ans: "B", exp: "'They' là chủ ngữ số nhiều nên dùng 'are', phủ định là 'aren't'." },
+                    { q: "______ your mother cooking dinner? - Yes, she is.", options: ["Am", "Is", "Are"], ans: "B", exp: "'Your mother' là danh từ số ít nên dùng 'Is' ở đầu câu hỏi." },
+                    { q: "My cat ______ sleeping on the sofa at present.", options: ["is", "are", "am"], ans: "A", exp: "'My cat' là danh từ số ít nên dùng 'is'." },
+                    { q: "What ______ you doing right now?", options: ["is", "are", "do"], ans: "B", exp: "Chủ ngữ 'you' đi với to be 'are'." },
+                    { q: "The students ______ (not do) their homework now.", options: ["are not doing", "is not doing", "not doing"], ans: "A", exp: "'The students' có 's' là danh từ số nhiều nên dùng 'are not doing'." },
+                    { q: "Listen! The bird ______.", options: ["is singing", "are singing", "singing"], ans: "A", exp: "Từ 'Listen!' mang ý nghĩa hành động đang xảy ra, 'The bird' số ít nên dùng 'is singing'." },
+                    { q: "We ______ (learn) English at the moment.", options: ["are learning", "learn", "is learning"], ans: "A", exp: "Dấu hiệu 'at the moment' -> Hiện tại tiếp diễn. 'We' đi với 'are learning'." },
+                    { q: "______ he watching TV now? - No, he ______.", options: ["Is / isn't", "Are / aren't", "Is / aren't"], ans: "A", exp: "Chủ ngữ 'he' đi với 'Is'. Câu trả lời phủ định là 'isn't'." },
+                    { q: "My parents ______ working at present.", options: ["is", "are", "am"], ans: "B", exp: "'My parents' là danh từ số nhiều (có 's') nên dùng 'are'." },
+                    { q: "Danh từ số nhiều (như Students, Classes) đi với to be nào?", options: ["Am", "Is", "Are"], ans: "C", exp: "Danh từ số nhiều luôn đi với to be là 'are'." },
+                    { q: "She ______ (read) a book at present.", options: ["is reading", "are reading", "am reading"], ans: "A", exp: "Chủ ngữ 'She' + is + V-ing." },
+                    { q: "______ they playing tennis? - No, they are playing soccer.", options: ["Is", "Are", "Do"], ans: "B", exp: "Chủ ngữ 'they' đi với 'Are'." },
+                    { q: "Where is Mom? - She ______ in the kitchen.", options: ["is cooking", "are cooking", "cooks"], ans: "A", exp: "Hành động đang diễn ra lúc nói, 'She' đi với 'is cooking'." },
+                    { q: "I ______ (not go) to the park right now.", options: ["am not going", "isn't going", "aren't going"], ans: "A", exp: "Chủ ngữ 'I' đi với 'am not'." },
+                    { q: "He ______ (run) in the park at the moment.", options: ["is runing", "is running", "are running"], ans: "B", exp: "Động từ 'run' kết thúc bằng 1 nguyên âm + 1 phụ âm nên phải gấp đôi phụ âm cuối trước khi thêm -ing -> 'running'." },
+                    { q: "______ the dogs ______ (bark) now?", options: ["Are / barking", "Is / barking", "Do / bark"], ans: "A", exp: "'The dogs' là số nhiều nên dùng 'Are', động từ thêm đuôi -ing." }
+                ],
+                studentAnswers: new Array(20).fill(null)
+            },
+            {
+                type: "reading",
+                title: "READING COMPREHENSION",
+                sub: "BÀI LUYỆN ĐỌC 1",
+                passageTitle: "Choosing a Career Path",
+                passageContent: [
+                    "Choosing a career path is a significant decision that can impact an individual's life in various ways. Many factors influence this decision, including personal interests, skills, and market demand. It's essential to find a career that aligns with one's passions and strengths to ensure long-term satisfaction and success.",
+                    "One popular career path is in the field of technology. With the <b><u>rapid</u></b> advancement of technology, there is a growing demand for professionals with expertise in areas such as software development, cybersecurity, and data analysis. These careers not only offer high salaries but also opportunities for continuous learning and growth.",
+                    "Another promising field is healthcare. Careers in healthcare, such as nursing, medical research, and healthcare administration, provide a chance to make a meaningful impact on people's lives. The healthcare industry is also known for <b><u>its</u></b> job stability and growth potential.",
+                    "Education is another <b><u>vital</u></b> sector that offers rewarding career paths. Teachers, school administrators, and education consultants play a crucial role in shaping the future by educating the next generation. Despite the challenges, careers in education are fulfilling and offer opportunities for professional development.",
+                    "Entrepreneurship is an alternative career path that attracts many individuals. <b><u>Starting a business involves risks but also offers the potential for significant rewards.</u></b> Entrepreneurs have the freedom to innovate and create solutions that can benefit society."
+                ],
+                questions: [
+                    { q: "Which of the following is NOT mentioned as a factor influencing career choice?", options: ["Personal interests", "Market demand", "Job location", "Skills"], ans: "C", exp: "Đoạn 1 liệt kê các yếu tố: personal interests, skills, và market demand. Job location không được nhắc đến." },
+                    { q: "The word \"rapid\" in paragraph 2 is closest in meaning to:", options: ["slow", "fast", "steady", "brief"], ans: "B", exp: "Từ 'rapid' có nghĩa là nhanh chóng, gần nghĩa nhất với từ 'fast'." },
+                    { q: "The word \"its\" in paragraph 3 refers to:", options: ["career paths", "healthcare industry", "meaningful impacts", "opportunities"], ans: "B", exp: "Trong câu 'The healthcare industry is also known for its job stability...', đại từ 'its' thay thế cho 'healthcare industry'." },
+                    { q: "The word \"vital\" in paragraph 4 could be best replaced by:", options: ["insignificant", "minor", "essential", "optional"], ans: "C", exp: "Từ 'vital' có nghĩa là thiết yếu, rất quan trọng, tương đồng với nghĩa của từ 'essential'." },
+                    { q: "Which of the following best paraphrases the underlined sentence in paragraph 5?", options: ["Entrepreneurship is the only viable career path.", "Starting a business is risk-free and always successful.", "Entrepreneurship offers the potential for significant rewards despite the risks.", "Entrepreneurs cannot create solutions that benefit society."], ans: "C", exp: "Câu được gạch chân nói rằng bắt đầu kinh doanh có chứa rủi ro nhưng cũng mang lại tiềm năng cho những phần thưởng lớn. Đáp án C diễn đạt lại chính xác ý này." },
+                    { q: "Which of the following is TRUE according to the passage?", options: ["Technology careers offer limited opportunities for growth.", "Healthcare careers lack job stability.", "Careers in education are fulfilling and offer professional development.", "Entrepreneurship is a risk-free career path."], ans: "C", exp: "Đoạn 4 nêu rõ: 'careers in education are fulfilling and offer opportunities for professional development'." },
+                    { q: "In which paragraph does the writer mention the importance of continuous learning?", options: ["Paragraph 1", "Paragraph 2", "Paragraph 3", "Paragraph 4"], ans: "B", exp: "Ở đoạn 2, tác giả nhắc đến lĩnh vực công nghệ có 'opportunities for continuous learning and growth'." },
+                    { q: "In which paragraph does the writer explore the role of educators?", options: ["Paragraph 1", "Paragraph 2", "Paragraph 3", "Paragraph 4"], ans: "D", exp: "Đoạn 4 nói về lĩnh vực giáo dục và vai trò của các nhà giáo (Teachers, school administrators...)." }
+                ],
+                studentAnswers: new Array(8).fill(null),
+                newVocab: []
+            },
+            {
+                type: "reading",
+                title: "READING COMPREHENSION",
+                sub: "BÀI LUYỆN ĐỌC 2",
+                passageTitle: "The Rise of Women Entrepreneurs",
+                passageContent: [
+                    "Until recently, most American entrepreneurs were men. Discrimination against women in business, the demands of caring for families, and lack of business training had kept the number of women entrepreneurs small. Now, however, businesses owned by women account for more than $40 billion in annual revenues, and this figure is likely to continue rising throughout the 1990s. As Carolyn Doppelt Gray, an official of the Small Business Administration, has noted, \"The 1970s was the decade of women entering management, and the 1980s turned out to be the decade of the woman entrepreneur.\"",
+                    "What are some of the factors behind this trend? For one thing, as more women earn advanced degrees in business and enter the corporate world, they are finding obstacles. Women are still excluded from most executive suites. Charlotte Taylor, a management consultant, had noted, \"In the 1970s women believed if they got an MBA and worked hard they could become chairman of the board. Now they've found out that isn't going to happen, so they go out on their own.\"",
+                    "In the past, most women entrepreneurs worked in \"women's\" fields cosmetics and clothing, for example. But this is changing. Consider ASK Computer Systems, a $22-million-a-year computer software business. It was founded in 1973 by Sandra Kurtzig, who was then a housewife with degrees in math and engineering. When Kurtzig founded the business, her first product was software that let weekly newspapers keep tabs on their newspaper carriers and her office was a bedroom at home, with a shoebox under the bed to hold the company's cash. After she succeeded with the newspaper software system, she hired several bright computer-science graduates to develop additional programs. When these were marketed and sold, ASK began to grow. It now has 200 employees, and Sandra Kurtzig owns $66.9 million of stock.",
+                    "Of course, many women who start their own businesses fail, just as men often do. They still face hurdles in the business world, especially problems in raising money; the banking and finance world is still dominated by men, and old attitudes die hard. Most businesses owned by women are still quite small. But the situation is changing; there are likely to be many more Sandra Kurtzigs in the years ahead."
+                ],
+                questions: [
+                    { q: "What is the main idea of this passage?", options: ["Women today are better educated than in the past, making them more attractive to the business world.", "The computer is especially lucrative for women today.", "Women are better at small businesses than men are.", "Women today are opening more businesses of their own."], ans: "D", exp: "Bài đọc tập trung vào xu hướng ngày càng có nhiều phụ nữ tự mở doanh nghiệp kinh doanh (women entrepreneurs) và các lý do đằng sau xu hướng đó." },
+                    { q: "The word \"excluded\" in the second paragraph has the closest meaning to ______.", options: ["not permitted in", "often invited to", "decorators of", "charged admission to"], ans: "A", exp: "\"Excluded\" nghĩa là bị loại trừ, không được phép tham gia (not permitted in)." },
+                    { q: "All of the following are mentioned in the passage as detriments to women in the business world EXCEPT ______.", options: ["women were required to stay at home with their families", "women lacked ability to work in business", "women faced termination in business", "women were not trained in business"], ans: "B", exp: "Đoạn 1 nêu các trở ngại: phân biệt đối xử (discrimination), chăm sóc gia đình (caring for families) và thiếu đào tạo (lack of business training). Việc phụ nữ thiếu khả năng (lacked ability) KHÔNG được nhắc đến." },
+                    { q: "In paragraph 2, \"that\" refers to ______.", options: ["a woman becoming the chairman of the board", "women working hard", "women achieving advanced degrees", "women believing that business is a place for them"], ans: "A", exp: "Câu trước nói phụ nữ từng tin rằng họ có thể trở thành chủ tịch hội đồng quản trị (become chairman of the board). \"That\" thay thế cho sự việc không thể xảy ra này." },
+                    { q: "According to the passage, Charlotte Taylor believes that women in the 1970s ______.", options: ["were unrealistic about their opportunities in business management", "were still more interested in education than business opportunities", "had fewer obstacles in business than they do today", "were unable to work hard enough to succeed in business"], ans: "A", exp: "Charlotte Taylor nói phụ nữ thập niên 70 tin rằng chỉ cần có bằng MBA và làm việc chăm chỉ là sẽ thành chủ tịch. Nhưng điều đó đã không xảy ra -> Họ đã có suy nghĩ không thực tế (unrealistic) về cơ hội của mình." },
+                    { q: "The author mentions the “shoebox under the bed” in the third paragraph in order to ______.", options: ["show the frugality of women in business", "show the resourcefulness of Sandra Kurtzig", "point out that initially the financial resources of Sandra Kurtzig’s business were limited", "suggest that the company needed to expand"], ans: "C", exp: "Chi tiết \"shoebox under the bed\" (hộp giày dưới gầm giường để chứa tiền công ty) nhằm nhấn mạnh rằng nguồn lực tài chính ban đầu của công ty cực kỳ hạn chế (limited)." },
+                    { q: "The word “this” in the third paragraph refers to ______.", options: ["women becoming entrepreneurs", "women buying cosmetics and clothing", "women working in “women’s fields”", "women staying at home"], ans: "C", exp: "Câu trước nói: \"Trong quá khứ, hầu hết nữ doanh nhân làm việc trong các lĩnh vực 'của phụ nữ'...\". Sau đó tiếp nối \"But this is changing\" -> \"this\" chỉ việc phụ nữ chuyên làm trong các lĩnh vực đó." },
+                    { q: "The expression “keep tabs on” in the third paragraph has the closest meaning to ______.", options: ["recognize the appearance of", "keep records of", "provide transportation for", "pay the salaries of"], ans: "B", exp: "\"Keep tabs on\" là một thành ngữ mang nghĩa theo dõi, ghi chép lại, kiểm soát thông tin (keep records of)." },
+                    { q: "It can be inferred from the passage that the author believes that businesses operated by women are small because ______.", options: ["women prefer a small intimate setting", "women can’t deal with money", "women are not able to borrow money easily", "many women fail at large businesses"], ans: "C", exp: "Đoạn cuối nêu lý do: họ gặp khó khăn khi huy động vốn (problems in raising money) vì giới ngân hàng và tài chính vẫn do nam giới thống trị -> Họ không dễ dàng vay được tiền (not able to borrow money easily)." },
+                    { q: "The author’s attitude about the future of women in business is ______.", options: ["skeptical", "optimistic", "frustrated", "negative"], ans: "B", exp: "Câu kết: \"có khả năng sẽ có nhiều Sandra Kurtzig hơn nữa trong những năm tới\" thể hiện thái độ lạc quan (optimistic) của tác giả." }
+                ],
+                studentAnswers: new Array(10).fill(null),
+                newVocab: []
+            },
+            {
+                type: "reading",
+                title: "READING COMPREHENSION",
+                sub: "BÀI LUYỆN ĐỌC 3",
+                passageTitle: "FUTURE CAREER",
+                passageContent: [
+                    "As technology rapidly advances and global challenges evolve, the landscape of future careers is undergoing significant transformation. Today's students must prepare for jobs that may not yet exist, requiring a blend of adaptability, creativity, and continuous learning. The traditional notion of a linear career path is becoming <b><u>obsolete</u></b>, replaced by the concept of a career portfolio where individuals may pursue multiple professions throughout their lives.",
+                    "Emerging fields such as artificial intelligence, renewable energy, and biotechnology are expected to drive job creation in the coming decades. These sectors demand a strong foundation in STEM (Science, Technology, Engineering, and Mathematics) disciplines, coupled with critical thinking and problem-solving skills. However, the importance of soft skills cannot be overstated. Emotional intelligence, communication, and cultural competence will be crucial in an increasingly interconnected global workforce.",
+                    "The gig economy and remote work are reshaping traditional employment models. Many future professionals may find themselves working as independent contractors or freelancers, managing multiple projects simultaneously. <b><u>This shift</u></b> necessitates entrepreneurial skills, self-motivation, and the ability to navigate diverse work environments.",
+                    "Lifelong learning will be <b><u>paramount</u></b> in staying relevant in the job market. As automation and AI continue to evolve, routine tasks are likely to be automated, emphasizing the need for uniquely human skills such as creativity, empathy, and complex problem-solving. Professionals must be prepared to upskill and reskill throughout their careers to adapt to changing industry demands.",
+                    "While the future job market may seem uncertain, it also presents unprecedented opportunities for innovation and personal growth. <b><u>By cultivating a growth mindset, embracing technological literacy, and developing a diverse skill set, today's students can position themselves for success in the dynamic career landscape of tomorrow.</u></b>"
+                ],
+                questions: [
+                    { q: "The opposite of \"obsolete\" as used in the first paragraph would be:", options: ["outdated", "unnecessary", "ancient", "advanced"], ans: "D", exp: "Từ 'obsolete' mang nghĩa là lỗi thời, lạc hậu. Do đó từ trái nghĩa (opposite) là 'advanced' (tiên tiến, hiện đại)." },
+                    { q: "Which of the following is NOT mentioned as a characteristic of future careers?", options: ["the need for continuous learning", "the importance of adaptability", "the guarantee of job security", "the rise of the gig economy"], ans: "C", exp: "Đoạn văn nhắc đến 'continuous learning', 'adaptability' và 'gig economy'. Sự đảm bảo an toàn việc làm (guarantee of job security) KHÔNG được đề cập." },
+                    { q: "Which of the following best paraphrases the last sentence of the passage?", options: ["Students should focus solely on technological skills to succeed in the future job market.", "The future job market is too uncertain to prepare for effectively.", "Success in future careers requires a combination of adaptability, tech-savviness, and varied abilities.", "Personal growth is more important than professional development in future careers."], ans: "C", exp: "Câu cuối nói về việc trau dồi tư duy phát triển, sự hiểu biết công nghệ và bộ kỹ năng đa dạng. Đáp án C tóm tắt chính xác: cần kết hợp sự thích ứng, hiểu biết công nghệ và khả năng đa dạng." },
+                    { q: "The word \"paramount\" in the fourth paragraph is closest in meaning to:", options: ["optional", "secondary", "crucial", "irrelevant"], ans: "C", exp: "Từ 'paramount' có nghĩa là tối quan trọng, thiết yếu, tương đương với 'crucial'." },
+                    { q: "The phrase \"This shift\" in the third paragraph refers to:", options: ["The importance of soft skills", "The rise of STEM disciplines", "The reshaping of traditional employment models", "The need for a strong educational foundation"], ans: "C", exp: "Câu trước đó nói về việc nền kinh tế gig và làm việc từ xa đang định hình lại mô hình việc làm truyền thống. 'This shift' ám chỉ chính sự thay đổi (reshaping) này." },
+                    { q: "Which of the following is TRUE according to the passage?", options: ["The concept of a linear career path is becoming more relevant in modern times.", "Emotional intelligence and communication are less important in the gig economy.", "Lifelong learning is essential to stay competitive in the evolving job market.", "Automation and AI are reducing the need for uniquely human skills like creativity."], ans: "C", exp: "Đoạn 4 nêu rõ: 'Lifelong learning will be paramount in staying relevant in the job market.' (Học tập suốt đời là tối quan trọng để giữ được sức cạnh tranh)." },
+                    { q: "In which paragraph does the writer mention the factors that influence future job creation?", options: ["Paragraph 1", "Paragraph 2", "Paragraph 3", "Paragraph 4"], ans: "B", exp: "Ở đoạn 2, tác giả đề cập đến các lĩnh vực mới nổi như AI, năng lượng tái tạo và công nghệ sinh học được kỳ vọng sẽ thúc đẩy việc tạo ra việc làm (drive job creation)." },
+                    { q: "In which paragraph does the writer discuss the shift in traditional employment models?", options: ["Paragraph 1", "Paragraph 2", "Paragraph 3", "Paragraph 4"], ans: "C", exp: "Đoạn 3 mở đầu bằng câu: 'The gig economy and remote work are reshaping traditional employment models.'" }
+                ],
+                studentAnswers: new Array(8).fill(null),
+                newVocab: []
+            },
+            {
+                type: "listening_vocab",
+                title: "TỪ VỰNG BÀI NGHE",
+                sub: "LISTENING VOCABULARY",
+                content: [
+                    "Go out for /ɡoʊ aʊt fɔːr/ (phrs): Ra ngoài (làm gì)",
+                    "Have to /hæv tuː/ (phrs): Phải ........",
+                    "Take /teɪk/ (v): Đi bằng (phương tiện)",
+                    "Save /seɪv/ (v): Tiết kiệm",
+                    "Try /traɪ/ (v): Thử (làm gì)....",
+                    "For a while /fɔːr ə waɪl/ (phrs): Một lúc, một khoảng thời gian",
+                    "Breathe /briːð/ (v): Thở",
+                    "Traffic pollution /ˈtræfɪk pəˈluːʃn/ (n): Ô nhiễm giao thông",
+                    "Go back to /ɡoʊ bæk tuː/ (phrs): Quay trở lại làm gì",
+                    "Keep /kiːp/ (v): Tiếp tục (làm...)",
+                    "Public transport /ˈpʌblɪk ˈtrænspɔːrt/ (n): Giao thông công cộng",
+                    "Route /ruːt/ (n): Con đường, tuyến đường",
+                    "Avoid /əˈvɔɪd/ (v): Tránh (......)",
+                    "It must be /ɪt mʌst bi/ (phrs): Nó chắc chắn là",
+                    "Country /ˈkʌntri/ (n): Vùng nông thôn",
+                    "Lovely /ˈlʌvli/ (a): Tuyệt / Thú vị",
+                    "Wonderful /ˈwʌndərfl/ (a): Tuyệt vời",
+                    "The feeling of /ðə ˈfiːlɪŋ əv/ (phrs): Cảm giác về",
+                    "Freedom /ˈfriːdəm/ (n): Sự tự do",
+                    "Wear /wer/ (v): Mặc",
+                    "Tracksuit /ˈtræksuːt/ (n): Bộ đồ thể thao",
+                    "Trainers /ˈtreɪnərz/ (n): Giày thể thao"
+                ],
+                questions: [
+                    { q: "“Giao thông công cộng” là từ nào?", options: ["Public transport", "Traffic pollution", "Route", "Country"], ans: "A", exp: "Public transport: Giao thông công cộng" },
+                    { q: "“Bộ đồ thể thao” là từ nào?", options: ["Trainers", "Tracksuit", "Wear", "Freedom"], ans: "B", exp: "Tracksuit: Bộ đồ thể thao" },
+                    { q: "“Tránh (......)” là từ nào?", options: ["Try", "Keep", "Avoid", "Save"], ans: "C", exp: "Avoid: Tránh" },
+                    { q: "“Vùng nông thôn” là từ nào?", options: ["City", "Route", "Country", "Freedom"], ans: "C", exp: "Country: Vùng nông thôn" },
+                    { q: "“Tuyệt vời” là từ nào?", options: ["Lovely", "Wonderful", "Breathe", "Save"], ans: "B", exp: "Wonderful: Tuyệt vời" },
+                    { q: "“Tiết kiệm” là từ nào?", options: ["Save", "Take", "Keep", "Breathe"], ans: "A", exp: "Save: Tiết kiệm" },
+                    { q: "“Ra ngoài (làm gì)” là cụm từ nào?", options: ["Have to", "Go out for", "Go back to", "Keep"], ans: "B", exp: "Go out for: Ra ngoài (làm gì)" },
+                    { q: "“Phải ........” là cụm từ nào?", options: ["Have to", "Take", "Try", "Save"], ans: "A", exp: "Have to: Phải" },
+                    { q: "“Đi bằng (phương tiện)” là từ nào?", options: ["Save", "Keep", "Take", "Avoid"], ans: "C", exp: "Take: Đi bằng (phương tiện)" },
+                    { q: "“Thử (làm gì)....” là từ nào?", options: ["Try", "Wear", "Breathe", "Take"], ans: "A", exp: "Try: Thử (làm gì)" },
+                    { q: "“Một lúc, một khoảng thời gian” là cụm từ nào?", options: ["It must be", "For a while", "The feeling of", "Go out for"], ans: "B", exp: "For a while: Một lúc, một khoảng thời gian" },
+                    { q: "“Thở” là từ nào?", options: ["Save", "Breathe", "Wear", "Avoid"], ans: "B", exp: "Breathe: Thở" },
+                    { q: "“Ô nhiễm giao thông” là cụm từ nào?", options: ["Public transport", "Traffic pollution", "Route", "Tracksuit"], ans: "B", exp: "Traffic pollution: Ô nhiễm giao thông" },
+                    { q: "“Quay trở lại làm gì” là cụm từ nào?", options: ["Go out for", "Go back to", "Have to", "For a while"], ans: "B", exp: "Go back to: Quay trở lại làm gì" },
+                    { q: "“Tiếp tục (làm...)” là từ nào?", options: ["Keep", "Try", "Save", "Take"], ans: "A", exp: "Keep: Tiếp tục (làm...)" },
+                    { q: "“Con đường, tuyến đường” là từ nào?", options: ["Country", "Freedom", "Route", "Trainers"], ans: "C", exp: "Route: Con đường, tuyến đường" },
+                    { q: "“Nó chắc chắn là” là cụm từ nào?", options: ["It must be", "Have to", "The feeling of", "For a while"], ans: "A", exp: "It must be: Nó chắc chắn là" },
+                    { q: "“Tuyệt / Thú vị” là từ nào?", options: ["Wonderful", "Lovely", "Freedom", "Country"], ans: "B", exp: "Lovely: Tuyệt / Thú vị" },
+                    { q: "“Sự tự do” là từ nào?", options: ["Freedom", "Country", "Route", "Tracksuit"], ans: "A", exp: "Freedom: Sự tự do" },
+                    { q: "“Giày thể thao” là từ nào?", options: ["Trainers", "Tracksuit", "Wear", "Take"], ans: "A", exp: "Trainers: Giày thể thao" }
+                ],
+                studentAnswers: new Array(20).fill(null)
+            },
+            {
+                type: "dictation",
+                title: "BÀI LUYỆN NGHE",
+                sub: "DICTATION PRACTICE",
+                leftTitle: "Bài tập luyện nghe (Dictation).",
+                instructions: [
+                    "Sử dụng thanh phát âm thanh (Player) ở cột bên phải tương ứng với từng bài để nghe đoạn hội thoại.",
+                    "Nghe kỹ và điền từ còn thiếu vào các ô trống dạng hạt đậu.",
+                    "Bạn có thể bấm dừng, kéo thanh thời gian (tua đi tua lại) trên thanh phát để nghe rõ từng câu.",
+                    "Khi đã hoàn tất, nhấn \"Nộp Toàn Bộ Bài Làm\" để kiểm tra đáp án."
+                ],
+                sections: [
+                    {
+                        title: "Bài nghe số 1",
+                        parts: [
+                            {
+                                partTitle: "Đoạn 1.1",
+                                audioSrc: "https://www.dropbox.com/scl/fi/iybd5cqr6hsc2dhg6vap3/o-n-1.1.mp4?rlkey=xwlef1i0pwvzxyd5r10xfuejc&st=ip0f6tug&raw=1", // Placeholder
+                                dialogue: [
+                                    { speaker: "Colin", html: "Hi Natasha. I see {blank}. You're lucky {blank}.", answers: ["you're going out for a run", "you don't have to go to work today"] },
+                                    { speaker: "Natasha", html: "Hello Colin - {blank}, but I've started {blank}. It means I can {blank}.", answers: ["I am going to the office", "running to work instead of taking the bus", "keep fit and save some money"] }
+                                ]
+                            },
+                            {
+                                partTitle: "Đoạn 1.2",
+                                audioSrc: "https://www.dropbox.com/scl/fi/s2uboj9fu7jtlb97n2e2e/o-n-2.2.mp4?rlkey=uphh0nu3l1d988ubu75eoxcbz&st=o183hetn&raw=1", // Placeholder
+                                dialogue: [
+                                    { speaker: "Colin", html: "I {blank}, but I didn't like {blank} and I kept getting coughs. I soon went back to {blank}. I keep fit at the gym.", answers: ["tried running to work for a while", "breathing in all the traffic pollution", "using public transport"] },
+                                    { speaker: "Natasha", html: "Well, I've found a route {blank}.", answers: ["that avoids most of the main roads"] },
+                                    { speaker: "Colin", html: "But it's still almost five kilometers - and {blank}.", answers: ["it must be dangerous"] },
+                                    { speaker: "Natasha", html: "{blank}. If I could, I'd run in the country - that would be lovely, but it would mean leaving it till the weekends. {blank} - it's just what I need before sitting down in the office every day.", answers: ["That's why I choose quiet streets", "Running gives me a wonderful feeling of freedom"] }
+                                ]
+                            },
+                            {
+                                partTitle: "Đoạn 1.3",
+                                audioSrc: "https://www.dropbox.com/scl/fi/w450s5l7p7sye16cy2agm/o-n-1.3.mp4?rlkey=cy2j7teqkpr7ghix3owi5egrk&st=8bf945u2&raw=1", // Placeholder
+                                dialogue: [
+                                    { speaker: "Colin", html: "But surely {blank} at work?", answers: ["you don't wear your tracksuit and trainers"] },
+                                    { speaker: "Natasha", html: "Oh - {blank}. I think it's important to look professional so I don't mind at all.", answers: ["I keep a suit at the office and change when I arrive"] }
+                                ]
+                            }
+                        ],
+                        mcq: [
+                            { q: "How is Natasha going to work today?", options: ["She is taking the train.", "She is driving her car.", "She is taking the bus.", "She is running."], ans: "D", exp: "Natasha nói: 'I’ve started running to work instead of taking the bus' (Tôi đã bắt đầu chạy bộ đi làm thay vì đi xe buýt)." },
+                            { q: "Why did Colin go back to use public transport instead of running to work?", options: ["He wanted to save time.", "He liked keeping fit at the gym.", "He found running to work was bad for his health.", "He felt tired."], ans: "C", exp: "Colin nói: 'I didn’t like breathing in all the traffic pollution and I kept getting coughs' (Tôi không thích hít toàn bộ ô nhiễm giao thông và tôi liên tục bị ho) -> Việc chạy đi làm gây ảnh hưởng tới sức khỏe." },
+                            { q: "What does Natasha wear at work?", options: ["a suit.", "a shirt and trousers.", "a tracksuit and trainers", "casual clothes."], ans: "A", exp: "Natasha nói: 'I keep a suit at the office and change when I arrive' (Tôi để một bộ đồ vest ở văn phòng và thay khi tôi đến)." }
+                        ]
+                    }
+                ],
+                studentAnswers: new Array(20).fill(null),
+                studentAnswersMCQ: [new Array(3).fill(null)]
+            },
+            {
+                type: "reflex",
+                title: "LUYỆN PHẢN XẠ TỪ VỰNG",
+                sub: "LISTENING REFLEX PRACTICE",
+                rounds: [
+                    { questions: buildReflexQuestions(40), isStarted: false, currentIndex: 0, completed: false },
+                    { questions: buildReflexQuestions(40), isStarted: false, currentIndex: 0, completed: false },
+                    { questions: buildReflexQuestions(40), isStarted: false, currentIndex: 0, completed: false }
+                ],
+                studentAnswers: [new Array(40).fill(null), new Array(40).fill(null), new Array(40).fill(null)]
+            }
+        ];
+
+        function switchLesson(index) {
+            saveCurrentState();
+            if (currentLessonIndex === 7 && index !== 7) {
+                clearInterval(reflexTimerInterval);
+                window.speechSynthesis.cancel();
+            }
+            currentLessonIndex = index;
+            isListeningVocabBlurred = false; 
+            renderView();
+            if (currentLessonIndex === 7 && lessons[7] && currentReflexRound !== -1 && !lessons[7].rounds[currentReflexRound].completed && !isGlobalSubmitted) {
+                startReflexQuestion(); 
+            }
+        }
+
+        function handleVocabInteraction() {
+            if (!isListeningVocabBlurred && !isGlobalSubmitted) {
+                isListeningVocabBlurred = true;
+                renderView();
+            }
+        }
+
+        function unblurVocab() {
+            isListeningVocabBlurred = false;
+            renderView();
+        }
+
+        function saveCurrentState() {
+            if (isGlobalSubmitted) return;
+            const lesson = lessons[currentLessonIndex];
+            if (!lesson) return;
+
+            if (lesson.type === "dictation") {
+                let blankIdx = 0;
+                for (let sIdx = 0; sIdx < lesson.sections.length; sIdx++) {
+                    const sec = lesson.sections[sIdx];
+                    sec.parts.forEach(part => {
+                        part.dialogue.forEach(line => {
+                            line.answers.forEach(() => {
+                                const el = document.getElementById(`dict-input-${blankIdx}`);
+                                if (el) lesson.studentAnswers[blankIdx] = el.value.trim();
+                                blankIdx++;
+                            });
+                        });
+                    });
+                    if (sec.mcq) {
+                        for (let qIdx = 0; qIdx < sec.mcq.length; qIdx++) {
+                            const checked = document.querySelector(`input[name="dict-mcq-${sIdx}-${qIdx}"]:checked`);
+                            if (checked) lesson.studentAnswersMCQ[sIdx][qIdx] = checked.value;
+                        }
+                    }
+                }
+                return;
+            }
+            
+            if (!lesson.questions || lesson.questions.length === 0) return;
+            
+            lesson.questions.forEach((q, i) => {
+                if (lesson.type === "grammar") {
+                    if (lesson.studentAnswers[i]) {
+                        q.ans.forEach((_, bi) => {
+                            const el = document.getElementById(`g-input-${i}-${bi}`);
+                            if(el) lesson.studentAnswers[i][bi] = el.value.trim();
+                        });
+                    }
+                } else if (lesson.type === "mcq" || lesson.type === "grammar_rules" || lesson.type === "vocab" || lesson.type === "reading" || lesson.type === "listening" || lesson.type === "listening_vocab") {
+                    const checked = document.querySelector(`input[name="q${i}"]:checked`);
+                    lesson.studentAnswers[i] = checked ? checked.value : null;
+                }
+            });
+        }
+
+        function renderView() {
+            const lesson = lessons[currentLessonIndex];
+            if (!lesson) return;
+
+            const container = document.getElementById('main-container');
+            if (lesson.type === "grammar_rules") {
+                container.classList.add('grammar-grid');
+            } else {
+                container.classList.remove('grammar-grid');
+            }
+
+            document.querySelectorAll('.nav-pill').forEach((btn, i) => {
+                if(i === currentLessonIndex) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+
+            document.getElementById('main-title').innerText = lesson.title;
+            document.getElementById('sub-title').innerText = lesson.sub;
+
+            const passageBox = document.getElementById('passage-content');
+            
+            if (lesson.type === "dictation") {
+                document.getElementById('left-heading').innerText = "HƯỚNG DẪN BÀI NGHE";
+                passageBox.innerHTML = `
+                    <div class="bg-orange-50/80 p-8 rounded-[2rem] border-2 border-orange-100 shadow-sm">
+                        <h2 class="text-[25px] font-bold text-slate-800 mb-6">${lesson.leftTitle}</h2>
+                        <ul class="text-slate-700 font-bold space-y-4 ml-6 list-disc text-[20px] leading-relaxed">
+                            ${lesson.instructions.map(inst => `<li>${inst}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+
+                const contentBox = document.getElementById('content-box');
+                contentBox.innerHTML = '';
+                document.getElementById('right-title').innerText = isGlobalSubmitted ? "KẾT QUẢ CHI TIẾT" : "PHẦN LÀM BÀI";
+
+                let html = '';
+                let blankIdx = 0;
+
+                for (let sIdx = 0; sIdx < lesson.sections.length; sIdx++) {
+                    const sec = lesson.sections[sIdx];
+                    html += `
+                        <div class="bg-white p-8 rounded-[2rem] border shadow-sm mb-8 fade-in">
+                            <div class="flex justify-center mb-8">
+                                <span class="px-8 py-3 rounded-full border-2 border-indigo-500 text-indigo-700 font-bold text-[22px] shadow-sm bg-white">${sec.title}</span>
+                            </div>
+                    `;
+
+                    if (sec.parts.length === 0) {
+                        html += `<p class="text-center text-slate-400 italic text-[18px] py-10">Mục điền vào chỗ trống bài nghe này đang để trống...</p>`;
+                    } else {
+                        sec.parts.forEach(part => {
+                            html += `
+                                <div class="mb-12">
+                                    <div class="mb-6 flex flex-col gap-4">
+                                        <div>
+                                            <span class="inline-block font-bold text-white bg-orange-600 px-5 py-2 rounded-xl text-[20px] shadow-sm">${part.partTitle}</span>
+                                        </div>
+                            `;
+
+                            if (part.audioSrc) {
+                                html += `
+                                        <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200 flex flex-col items-center">
+                                            <audio controls class="w-full max-w-lg mb-2">
+                                                <source src="${part.audioSrc}" type="audio/mpeg">
+                                                Trình duyệt của bạn không hỗ trợ thẻ audio.
+                                            </audio>
+                                            <p class="text-slate-500 text-[15px] italic">* Sử dụng thanh cuộn trên Player để kéo/tua âm thanh *</p>
+                                        </div>
+                                `;
+                            }
+
+                            html += `
+                                    </div>
+                                    <div class="space-y-6">
+                            `;
+
+                            part.dialogue.forEach(line => {
+                                let lineHtml = line.html;
+                                line.answers.forEach((ans) => {
+                                    const val = lesson.studentAnswers[blankIdx] || "";
+                                    if (!isGlobalSubmitted) {
+                                        lineHtml = lineHtml.replace('{blank}', `<input type="text" id="dict-input-${blankIdx}" value="${val}" class="inline-block min-w-[200px] px-2 py-1 border-b border-slate-400 bg-transparent text-indigo-900 font-bold text-[18px] outline-none focus:border-indigo-600 focus:bg-indigo-50 transition-colors mx-1 text-center placeholder-slate-300" placeholder="Gõ câu trả lời...">`);
+                                    } else {
+                                        const isCorrect = isCorrectText(val, ans);
+                                        if (isCorrect) {
+                                            lineHtml = lineHtml.replace('{blank}', `<span class="inline-block px-3 py-1 bg-emerald-100 text-emerald-700 border-b-2 border-emerald-500 font-bold text-[18px] mx-1">${val}</span>`);
+                                        } else {
+                                            const wrongHTML = val ? `<span class="inline-block px-3 py-1 bg-red-100 text-red-700 line-through border-b-2 border-red-500 font-bold text-[18px] mx-1">${val}</span>` : `<span class="inline-block px-3 py-1 bg-red-100 text-red-700 border-b-2 border-red-500 font-bold text-[18px] mx-1 italic">(Trống)</span>`;
+                                            const correctHTML = `<span class="inline-block px-3 py-1 bg-emerald-100 text-emerald-700 border-b-2 border-emerald-500 font-bold text-[18px] mx-1">${ans}</span>`;
+                                            lineHtml = lineHtml.replace('{blank}', wrongHTML + correctHTML);
+                                        }
+                                    }
+                                    blankIdx++;
+                                });
+                                
+                                html += `
+                                    <div class="flex items-start gap-4 text-[20px] text-slate-800 leading-[2]">
+                                        <span class="font-bold shrink-0 w-24">${line.speaker}:</span>
+                                        <div class="flex-grow">${lineHtml}</div>
+                                    </div>
+                                `;
+                            });
+                            html += `</div></div>`; // Đóng space-y-6 và mb-12
+                        });
+                    }
+
+                    if (sec.mcq && sec.mcq.length > 0) {
+                        html += `
+                            <div class="mt-12 pt-8 border-t border-slate-200">
+                                <div class="space-y-6">
+                        `;
+                        for (let qIdx = 0; qIdx < sec.mcq.length; qIdx++) {
+                            const q = sec.mcq[qIdx];
+                            const userSel = lesson.studentAnswersMCQ[sIdx][qIdx];
+                            if (!isGlobalSubmitted) {
+                                html += `
+                                    <div class="mb-4">
+                                        <p class="text-[18px] mb-4"><span class="text-blue-600 italic font-medium">Question ${qIdx + 1}.</span> <span class="font-medium text-slate-800">${q.q}</span></p>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            ${q.options.map((opt, oi) => {
+                                                const char = String.fromCharCode(65 + oi);
+                                                return `<label class="flex items-center gap-3 p-4 bg-[#f0f6ff] border border-[#dbeafe] rounded-md cursor-pointer hover:bg-[#e0efff] transition-all shadow-sm">
+                                                    <input type="radio" name="dict-mcq-${sIdx}-${qIdx}" value="${char}" ${userSel === char ? 'checked' : ''} class="w-5 h-5 accent-blue-600">
+                                                    <span class="text-[18px] text-slate-800">${char}. ${opt}</span>
+                                                </label>`;
+                                            }).join('')}
+                                        </div>
+                                    </div>
+                                `;
+                            } else {
+                                const isCorrect = userSel === q.ans;
+                                const iconHTML = isCorrect ? `✅` : `❌`;
+                                html += `
+                                    <div class="p-5 rounded-xl border ${isCorrect ? 'bg-emerald-50 border-emerald-200' : 'bg-red-50 border-red-200'}">
+                                        <div class="flex items-start gap-4">
+                                            <span class="text-[20px] mt-1">${iconHTML}</span>
+                                            <div class="flex-grow">
+                                                <p class="text-[18px] mb-4"><span class="text-blue-600 italic font-medium">Question ${qIdx + 1}.</span> <span class="font-medium text-slate-800">${q.q}</span></p>
+                                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                                    ${q.options.map((opt, oi) => {
+                                                        const char = String.fromCharCode(65 + oi);
+                                                        const bgClass = q.ans === char ? 'bg-emerald-100 border-emerald-400 font-bold text-emerald-800' : (userSel === char ? 'bg-red-100 border-red-400 text-red-800' : 'bg-[#f0f6ff] border-[#dbeafe] opacity-50');
+                                                        return `<div class="flex items-center gap-3 p-3 border rounded-md ${bgClass}">
+                                                            <span class="text-[18px]">${char}. ${opt}</span>
+                                                        </div>`;
+                                                    }).join('')}
+                                                </div>
+                                                <p class="mt-4 text-[16px] font-bold text-indigo-800">Ghi chú: ${q.exp}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            }
+                        }
+                        html += `</div></div>`;
+                    }
+                    html += `</div>`;
+                }
+
+                contentBox.innerHTML = html;
+                return; // Stop further execution for this dictation type
+            }
+
+            if (lesson.type === "vocab" || lesson.type === "listening_vocab") {
+                document.getElementById('left-heading').innerText = "DANH SÁCH TỪ VỰNG";
+                
+                let listHtml = '';
+                const isBlurred = lesson.type === 'listening_vocab' && isListeningVocabBlurred && !isGlobalSubmitted;
+                const blurClass = isBlurred ? 'vocab-blur-active' : '';
+
+                // Hàm hỗ trợ render từng thẻ từ vựng với định dạng màu sắc mới
+                const renderVocabCard = (item) => {
+                    const parts = item.split(':');
+                    const termPart = parts[0].trim();
+                    const meaningPart = parts[1] ? parts[1].trim() : '';
+                    
+                    let word = termPart;
+                    let ipaType = '';
+                    
+                    // Tách Chữ tiếng Anh và Phiên âm/Từ loại dựa vào dấu gạch chéo đầu tiên
+                    const slashIndex = termPart.indexOf('/');
+                    if (slashIndex !== -1) {
+                        word = termPart.substring(0, slashIndex).trim();
+                        ipaType = termPart.substring(slashIndex).trim();
+                    }
+                    const speakText = word.replace(/\+.+/g, '').trim();
+
+                    return `<div class="p-4 bg-indigo-50/50 rounded-xl border border-indigo-100 flex justify-between items-center group hover:bg-white transition-all shadow-sm">
+                        <div class="flex-grow text-[1.15rem] leading-relaxed pr-4">
+                            <span class="text-orange-600 font-bold text-[1.2rem]">${word}</span> 
+                            <span class="text-purple-700 font-semibold text-[1.1rem]">${ipaType}</span><span class="text-slate-900 font-bold">: ${meaningPart}</span>
+                        </div>
+                        <button onclick="speak('${speakText.replace(/'/g, "\\'")}')" class="speaker-btn p-3 rounded-full bg-white hover:bg-indigo-100 text-indigo-600 shadow-sm relative z-20 flex-shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>
+                        </button>
+                    </div>`;
+                };
+
+                if (lesson.content.length > 0 && typeof lesson.content[0] === 'object') {
+                    listHtml = `<div class="${blurClass}">` + lesson.content.map(sec => {
+                        return `
+                            <div class="mb-10">
+                                <div class="mb-6">
+                                    <span class="inline-block font-bold text-white bg-[#5850ec] px-6 py-2.5 rounded-full text-[18px] shadow-sm uppercase tracking-wide">${sec.sectionTitle}</span>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-4">
+                                    ${sec.words.map(renderVocabCard).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }).join('') + `</div>`;
+                } else {
+                    listHtml = `<div class="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-4 ${blurClass}">` + 
+                        lesson.content.map(renderVocabCard).join('') + 
+                    `</div>`;
+                }
+
+                if (lesson.type === 'listening_vocab') {
+                    let overlayHtml = '';
+                    if (isListeningVocabBlurred && !isGlobalSubmitted) {
+                        overlayHtml = `
+                            <div class="absolute inset-0 z-10 flex items-center justify-center pointer-events-auto">
+                                <div class="bg-white p-8 rounded-[2rem] shadow-[0_10px_40px_rgba(0,0,0,0.15)] border border-indigo-100 flex flex-col items-center text-center max-w-sm mx-4 fade-in">
+                                    <span style="font-size: 180px; line-height: 1; display: block;" class="mb-4 drop-shadow-md">🙈</span>
+                                    <h3 class="text-[24px] font-bold text-indigo-900 mb-3 mt-4">Đang làm bài</h3>
+                                    <p class="text-slate-600 mb-8 text-[18px] font-medium leading-relaxed">Danh sách từ vựng đã được che lại để giúp bạn tự nhớ từ tốt hơn.</p>
+                                    <button onclick="unblurVocab()" class="px-8 py-3 bg-[#f0f6ff] text-indigo-700 font-bold rounded-full hover:bg-[#e0efff] border border-indigo-200 transition-colors text-[18px]">Xem lại từ vựng</button>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    passageBox.innerHTML = `<div class="relative w-full h-full min-h-[400px]">${overlayHtml}${listHtml}</div>`;
+                } else {
+                    passageBox.innerHTML = listHtml;
+                }
+            } else if (lesson.type === "grammar_rules") {
+                document.getElementById('left-heading').innerText = "KIẾN THỨC TRỌNG TÂM";
+                const data = lesson.content;
+                
+                let phraseHtml = '';
+                if (data.phraseGroups) {
+                    phraseHtml = `<div class="mt-10 pt-8 border-t-4 border-indigo-50 space-y-8">
+                        <h2 class="text-2xl font-bold text-slate-800 mb-6 uppercase tracking-wider text-center">CÁC CỤM TỪ VỰNG TRỌNG TÂM</h2>
+                        ${data.phraseGroups.map(group => `
+                            <div>
+                                <h3 class="font-bold text-xl mb-4 text-indigo-600 uppercase border-b-2 border-indigo-100 pb-2 inline-block">${group.groupName}</h3>
+                                <div class="space-y-4">
+                                    ${group.phrases.map(p => `
+                                        <div class="p-5 bg-white rounded-xl border border-indigo-100 shadow-sm hover:shadow-md transition-all group">
+                                            <div class="flex justify-between items-start">
+                                                <div class="flex-grow">
+                                                    <div class="flex flex-wrap items-center gap-2 mb-2">
+                                                        <span class="text-indigo-900 font-extrabold text-lg">${p.eng}</span>
+                                                        <span class="text-slate-500 font-medium">${p.ipa}</span>
+                                                        <span class="text-orange-600 font-bold italic">(${p.type})</span>
+                                                        <span class="text-slate-800 font-bold">: ${p.vie}</span>
+                                                    </div>
+                                                    <div class="text-slate-600 text-[1.05rem] bg-slate-50 p-3 rounded-lg border border-slate-100">
+                                                        <span class="font-bold text-slate-700">Ví dụ:</span> <i>${p.ex}</i>
+                                                    </div>
+                                                </div>
+                                                <button onclick="speak('${p.speakText.replace(/'/g, "\\'")}')" class="speaker-btn ml-4 p-3 rounded-full bg-indigo-50 text-indigo-600 hover:bg-indigo-600 hover:text-white transition-colors flex-shrink-0 shadow-sm">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>`;
+                }
+
+                passageBox.innerHTML = `
+                    <h2 class="text-lg font-bold text-slate-800 mb-2">${lesson.title} - (${lesson.sub})</h2>
+                    <table class="grammar-table">
+                        <thead><tr><th>THỂ</th><th>CẤU TRÚC</th><th>VÍ DỤ</th></tr></thead>
+                        <tbody>${data.table.map(r => `<tr><td>${r.type}</td><td>${r.struct}</td><td>${r.ex}</td></tr>`).join('')}</tbody>
+                    </table>
+                    <div class="mt-6">
+                        <h3 class="font-bold text-lg mb-2 text-slate-900">Dấu hiệu nhận biết:</h3>
+                        <ul class="list-none ml-2 space-y-1 font-bold">${data.signals.map(s => `<li>• <span class="text-orange-600">${s.key}:</span> ${s.val}</li>`).join('')}</ul>
+                    </div>
+                    <div class="mt-6 p-4 bg-orange-50 border-l-4 border-orange-400 rounded-lg">
+                        <p class="font-bold text-red-600 mb-2 uppercase text-xs">Note:</p>
+                        ${data.notes.map(n => `<div class="mb-3"><p class="font-bold text-slate-800 underline mb-1">${n.title}</p><ul class="list-none ml-4 text-sm font-bold space-y-1">${n.items.map(i => `<li>- ${i}</li>`).join('')}</ul></div>`).join('')}
+                    </div>
+                    ${phraseHtml}
+                `;
+            } else if (lesson.type === "reading") {
+                document.getElementById('left-heading').innerText = "NỘI DUNG BÀI ĐỌC";
+                
+                let vocabHtml = '';
+                if (lesson.newVocab && lesson.newVocab.length > 0) {
+                    vocabHtml = `
+                        <div class="mt-8 pt-8 border-t-2 border-indigo-200">
+                            <h3 class="text-xl font-bold text-indigo-900 mb-6 flex items-center gap-2">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832(5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253"></path></svg>
+                                TỪ VỰNG MỚI TRONG BÀI
+                            </h3>
+                            <div class="space-y-3">
+                                ${lesson.newVocab.map((v, idx) => `
+                                    <div class="flex items-center justify-between p-3 bg-white rounded-xl border border-indigo-100 shadow-sm hover:shadow-md transition-all">
+                                        <div class="text-[1.1rem]">
+                                            <span class="font-bold text-slate-500 mr-2">${idx + 1}.</span>
+                                            <span class="font-bold text-indigo-700">${v.word}</span> 
+                                            <span class="text-slate-500 font-medium ml-1">(${v.ipa})</span> 
+                                            <span class="text-orange-600 font-bold italic ml-1">${v.type}</span>
+                                            <span class="font-bold text-slate-800 ml-1">: ${v.meaning}</span>
+                                        </div>
+                                        <button onclick="speak('${v.word.replace(/'/g, "\\'")}')" class="ml-4 p-2 bg-indigo-50 text-indigo-600 rounded-full hover:bg-indigo-600 hover:text-white transition-colors flex-shrink-0">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>
+                                        </button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                passageBox.innerHTML = `
+                    <div class="bg-indigo-50/60 p-6 md:p-8 rounded-[2rem] border-2 border-indigo-100 shadow-sm">
+                        <h2 class="font-bold text-indigo-900 mb-6 text-center" style="font-size: 25px;">${lesson.passageTitle}</h2>
+                        <div class="space-y-4 text-slate-800 text-left font-medium">
+                            ${lesson.passageContent.map(p => `<p style="font-size: 20px; line-height: 1.8;">${p}</p>`).join('')}
+                        </div>
+                        ${vocabHtml}
+                    </div>`;
+            } else if (lesson.type === "reflex") {
+                document.getElementById('left-heading').innerText = "HƯỚNG DẪN";
+                passageBox.innerHTML = `
+                    <div class="bg-orange-50 p-8 rounded-[2rem] border-2 border-orange-100 shadow-sm">
+                        <p class="text-slate-700 font-bold text-lg leading-relaxed mb-4">Bài tập luyện phản xạ từ vựng.</p>
+                        <ul class="text-slate-600 font-bold space-y-3 ml-4 list-disc text-md">
+                            <li>Hệ thống chia làm 3 vòng chơi. Mỗi vòng có ngẫu nhiên 40 từ vựng.</li>
+                            <li>Ở mỗi câu, máy sẽ tự động phát âm 1 từ.</li>
+                            <li>Bạn có <strong>4 giây</strong> để nghe và chọn đáp án chính xác.</li>
+                            <li>Hết 4 giây, hệ thống tự động đánh sai và chuyển sang câu tiếp theo.</li>
+                        </ul>
+                    </div>`;
+            } else {
+                document.getElementById('left-heading').innerText = "HƯỚNG DẪN";
+                passageBox.innerHTML = `<div class="bg-orange-50 p-8 rounded-[2rem] border-2 border-orange-100"><p class="text-slate-700 font-bold text-lg leading-relaxed">Hãy hoàn thành các bài tập ở cột bên phải để củng cố kiến thức ngữ pháp và từ vựng của Buổi 1.</p></div>`;
+            }
+
+            const contentBox = document.getElementById('content-box');
+            contentBox.innerHTML = '';
+            document.getElementById('right-title').innerText = isGlobalSubmitted ? "KẾT QUẢ CHI TIẾT" : "PHẦN LÀM BÀI";
+
+            if (lesson.type === "reflex") {
+                if (!isGlobalSubmitted) {
+                    if (currentReflexRound === -1) {
+                        // Sảnh chọn vòng
+                        contentBox.innerHTML = `
+                            <div class="flex flex-col items-center justify-center py-10 fade-in">
+                                <h2 class="text-3xl font-bold text-indigo-900 mb-8 uppercase tracking-wider">Sẵn sàng luyện phản xạ?</h2>
+                                <div class="grid grid-cols-1 gap-6 w-full max-w-md">
+                                    ${lesson.rounds.map((round, idx) => `
+                                        <button onclick="${round.completed ? '' : `startReflexGame(${idx})`}" class="p-6 rounded-[2rem] border-2 transition-all flex justify-between items-center ${round.completed ? 'bg-emerald-50 border-emerald-200 cursor-not-allowed' : 'bg-white border-indigo-200 hover:border-indigo-500 hover:shadow-md cursor-pointer'}">
+                                            <span class="text-xl font-bold ${round.completed ? 'text-emerald-700' : 'text-indigo-900'}">Vòng ${idx + 1}</span>
+                                            ${round.completed ? '<span class="bg-emerald-500 text-white text-sm font-bold px-4 py-1.5 rounded-full uppercase">Đã hoàn thành</span>' : '<span class="bg-indigo-100 text-indigo-700 text-sm font-bold px-4 py-1.5 rounded-full uppercase">Chơi ngay</span>'}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+                    } else if (currentReflexRound !== -1 && !lesson.rounds[currentReflexRound].completed) {
+                        // Màn hình chơi
+                        const roundData = lesson.rounds[currentReflexRound];
+                        const q = roundData.questions[roundData.currentIndex];
+                        contentBox.innerHTML = `
+                            <div class="bg-white p-8 rounded-[2rem] border border-indigo-100 shadow-md fade-in">
+                                <div class="flex justify-between items-center mb-10">
+                                    <div>
+                                        <span class="text-lg font-bold text-indigo-500 block uppercase mb-1">Vòng ${currentReflexRound + 1}</span>
+                                        <span class="text-2xl font-extrabold text-slate-800">Câu ${roundData.currentIndex + 1} / 40</span>
+                                    </div>
+                                    <div class="flex items-center gap-3 text-orange-600 font-bold text-xl bg-orange-50 px-5 py-2.5 rounded-full border-2 border-orange-200">
+                                        <svg class="w-6 h-6 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                        <span id="reflex-timer">${reflexTimeLeft}s</span>
+                                    </div>
+                                </div>
+                                <div class="flex justify-center mb-12">
+                                    <button onclick="speak('${q.q.replace(/'/g, "\\'")}')" class="p-8 bg-indigo-50 text-indigo-600 rounded-full hover:bg-indigo-100 transition-colors shadow-sm border border-indigo-200 animate-bounce">
+                                        <svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg>
+                                    </button>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    ${q.options.map((opt, oi) => `
+                                        <button onclick="handleReflexAnswer('${String.fromCharCode(65 + oi)}')" class="p-6 bg-white border-2 border-gray-300 rounded-3xl text-left hover:border-indigo-500 hover:shadow-md hover:bg-indigo-50 transition-all text-[1.35rem] font-bold text-slate-700 flex items-center gap-5">
+                                            <div class="w-7 h-7 rounded-full border-2 border-gray-400 flex-shrink-0 flex items-center justify-center bg-white"></div>
+                                            ${String.fromCharCode(65 + oi)}. ${opt}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+                    } else if (currentReflexRound !== -1 && lesson.rounds[currentReflexRound].completed) {
+                        // Màn hình kết thúc 1 vòng
+                        contentBox.innerHTML = `
+                            <div class="flex flex-col items-center justify-center h-full py-20 text-center bg-emerald-50 rounded-[2rem] border-2 border-emerald-100 fade-in">
+                                <span class="text-7xl mb-6">🎉</span>
+                                <h2 class="text-3xl font-extrabold text-emerald-900 mb-4 uppercase">Hoàn thành Vòng ${currentReflexRound + 1}!</h2>
+                                <p class="text-emerald-800 text-lg font-bold mb-8">Bạn đã xuất sắc vượt qua 40 câu của vòng này.</p>
+                                <button onclick="returnToReflexMenu()" class="px-10 py-4 bg-emerald-600 text-white font-bold rounded-full hover:bg-emerald-700 transition-colors uppercase">Quay lại danh sách vòng chơi</button>
+                            </div>
+                        `;
+                    }
+                } else {
+                    // Xem kết quả chi tiết
+                    let finalHtml = '';
+                    lesson.rounds.forEach((round, rIdx) => {
+                        finalHtml += `<div class="mb-10"><h3 class="text-2xl font-bold text-indigo-900 mb-6 bg-indigo-50 px-6 py-3 rounded-full inline-block">Kết quả Vòng ${rIdx + 1}</h3><div class="space-y-4">`;
+                        if (!round.completed && round.currentIndex === 0 && !lesson.studentAnswers[rIdx].some(ans => ans !== null)) {
+                             finalHtml += `<p class="text-slate-500 italic font-bold">Chưa làm bài vòng này.</p>`;
+                        } else {
+                            round.questions.forEach((q, qIdx) => {
+                                const userSel = lesson.studentAnswers[rIdx][qIdx];
+                                const isCorrect = userSel === q.ans;
+                                const iconHTML = isCorrect ? `✅` : `❌`;
+                                finalHtml += `
+                                    <div class="p-6 rounded-[2rem] border ${isCorrect ? 'bg-emerald-50 border-emerald-200' : 'bg-red-50 border-red-200'}">
+                                        <div class="flex items-start gap-4">
+                                            <span class="text-2xl mt-1">${iconHTML}</span>
+                                            <div class="flex-grow">
+                                                <p class="text-[18px] font-bold mb-4">Câu ${qIdx + 1}: Nghe từ vựng và chọn đáp án đúng</p>
+                                                <div class="grid grid-cols-1 gap-2">${q.options.map((opt, oi) => {
+                                                    const char = String.fromCharCode(65 + oi); 
+                                                    return `<div class="p-3 border-2 rounded-xl text-[18px] ${q.ans === char ? 'bg-green-100 border-green-500 font-bold text-green-800' : (userSel === char ? 'bg-red-100 border-red-500 text-red-800' : 'bg-white opacity-40')}">${char}. ${opt}</div>`
+                                                }).join('')}</div>
+                                                <p class="mt-4 text-[16px] font-bold text-indigo-800">Ghi chú: ${q.exp}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            });
+                        }
+                        finalHtml += `</div></div>`;
+                    });
+                    contentBox.innerHTML = finalHtml;
+                }
+                return;
+            }
+
+            if (lesson.questions && lesson.questions.length > 0) {
+                lesson.questions.forEach((item, i) => {
+                    const div = document.createElement('div');
+                    div.className = "fade-in transition-all";
+
+                    if (lesson.type === "grammar") {
+                        div.className += " grammar-item-card"; 
+                        let questionHtml = item.text;
+                        let sentenceCorrect = true;
+
+                        item.ans.forEach((_, bi) => {
+                            const val = (lesson.studentAnswers[i] && lesson.studentAnswers[i][bi]) || "";
+                            if (!isGlobalSubmitted) {
+                                questionHtml = questionHtml.replace('{blank}', `<input type="text" id="g-input-${i}-${bi}" value="${val}" class="grammar-input" placeholder=".........">`);
+                            } else {
+                                const isCorrect = isCorrectText(val, item.ans[bi]);
+                                if (!isCorrect) sentenceCorrect = false;
+
+                                if (isCorrect) {
+                                    questionHtml = questionHtml.replace('{blank}', `<span class="grammar-input bg-emerald-500 text-white min-w-[200px] inline-block text-center">${val}</span>`);
+                                } else {
+                                    const wrongHTML = val ? `<span class="grammar-input bg-red-500 text-white line-through opacity-90 min-w-[100px] inline-block text-center mr-2">${val}</span>` : `<span class="grammar-input bg-red-500 text-white opacity-90 min-w-[100px] inline-block text-center mr-2">(Trống)</span>`;
+                                    const correctHTML = `<span class="grammar-input bg-emerald-500 text-white min-w-[150px] inline-block text-center">${item.ans[bi]}</span>`;
+                                    questionHtml = questionHtml.replace('{blank}', wrongHTML + correctHTML);
+                                }
+                            }
+                        });
+
+                        if (!isGlobalSubmitted) {
+                            div.innerHTML = `<div class="text-[1.25rem] font-bold text-slate-800 leading-[3.5rem]">${questionHtml}</div>`;
+                        } else {
+                            const iconHTML = sentenceCorrect ? `✅` : `❌`;
+                            div.innerHTML = `
+                                <div class="flex gap-4 items-start">
+                                    <span class="text-2xl mt-4">${iconHTML}</span>
+                                    <div class="text-[1.25rem] font-bold text-slate-800 leading-[3.5rem] flex-grow">${questionHtml}</div>
+                                </div>
+                                <div class="mt-4 p-4 bg-indigo-50 rounded-xl border-l-8 border-indigo-500 font-bold text-indigo-900 ml-10">Giải thích: ${item.exp}</div>
+                            `;
+                        }
+                    } else if (lesson.type === "mcq" || lesson.type === "grammar_rules" || lesson.type === "vocab" || lesson.type === "reading" || lesson.type === "listening" || lesson.type === "listening_vocab") {
+                        div.className += " p-8 bg-white rounded-[2rem] border shadow-sm mb-6";
+                        const userSel = lesson.studentAnswers[i];
+                        const onChangeAttr = lesson.type === 'listening_vocab' ? `onchange="handleVocabInteraction()"` : '';
+
+                        if (!isGlobalSubmitted) {
+                            div.innerHTML = `<p class="text-[18px] font-bold mb-6">${i+1}. ${item.q}</p><div class="grid grid-cols-1 gap-3">${item.options.map((opt, oi) => `<label class="flex items-center gap-4 p-4 border-2 rounded-2xl cursor-pointer hover:bg-indigo-50 transition-all shadow-sm"><input type="radio" name="q${i}" value="${String.fromCharCode(65 + oi)}" ${userSel === String.fromCharCode(65 + oi) ? 'checked' : ''} ${onChangeAttr} class="w-5 h-5 accent-indigo-600"><span class="text-[18px] text-gray-800 font-bold">${String.fromCharCode(65 + oi)}. ${opt}</span></label>`).join('')}</div>`;
+                        } else {
+                            const isCorrect = userSel === item.ans;
+                            const iconHTML = isCorrect ? `✅` : `❌`;
+                            div.classList.add(isCorrect ? 'correct-bg' : 'wrong-bg');
+                            div.innerHTML = `
+                                <div class="flex items-start gap-4">
+                                    <span class="text-2xl mt-1">${iconHTML}</span>
+                                    <div class="flex-grow">
+                                        <p class="text-[18px] font-bold mb-4">${i+1}. ${item.q}</p>
+                                        <div class="grid grid-cols-1 gap-2">${item.options.map((opt, oi) => {const char = String.fromCharCode(65 + oi); return `<div class="p-3 border-2 rounded-xl text-[18px] ${item.ans === char ? 'bg-green-50 border-green-500 font-bold text-green-700' : (userSel === char ? 'bg-red-50 border-red-500 text-red-700' : 'bg-white opacity-40')}">${char}. ${opt}</div>`}).join('')}</div>
+                                        <p class="mt-4 text-[16px] font-bold text-indigo-800">Ghi chú: ${item.exp}</p>
+                                    </div>
+                                </div>`;
+                        }
+                    }
+                    contentBox.appendChild(div);
+                });
+            }
+        }
+
+        function handleGlobalSubmit() {
+            const name = document.getElementById('user-name').value.trim();
+            if(!name) { alert("VUI LÒNG NHẬP HỌ VÀ TÊN!"); return; }
+            saveCurrentState();
+            
+            clearInterval(reflexTimerInterval);
+            window.speechSynthesis.cancel();
+            
+            isGlobalSubmitted = true;
+            
+            // Tính toán điểm số toàn bộ bài thi
+            let totalScore = 0;
+            let totalQs = 0;
+            lessons.forEach(lesson => {
+                if (lesson.type === "dictation") {
+                    let blankIdx = 0;
+                    for (let sIdx = 0; sIdx < lesson.sections.length; sIdx++) {
+                        const sec = lesson.sections[sIdx];
+                        sec.parts.forEach(part => {
+                            part.dialogue.forEach(line => {
+                                line.answers.forEach((ansString) => {
+                                    totalQs++;
+                                    const val = lesson.studentAnswers[blankIdx] || "";
+                                    if (isCorrectText(val, ansString)) {
+                                        totalScore++;
+                                    }
+                                    blankIdx++;
+                                });
+                            });
+                        });
+                        if (sec.mcq) {
+                            for (let qIdx = 0; qIdx < sec.mcq.length; qIdx++) {
+                                totalQs++;
+                                if (lesson.studentAnswersMCQ[sIdx][qIdx] === sec.mcq[qIdx].ans) {
+                                    totalScore++;
+                                }
+                            }
+                        }
+                    }
+                    return;
+                }
+
+                if (lesson.type === "reflex") {
+                    lesson.rounds.forEach((round, rIdx) => {
+                        round.questions.forEach((q, qIdx) => {
+                            totalQs++;
+                            if (lesson.studentAnswers[rIdx][qIdx] === q.ans) totalScore++;
+                        });
+                    });
+                    return;
+                }
+
+                if(!lesson.questions) return;
+                lesson.questions.forEach((q, i) => {
+                    totalQs++;
+                    if (lesson.type === "mcq" || lesson.type === "vocab" || lesson.type === "grammar_rules" || lesson.type === "reading" || lesson.type === "listening" || lesson.type === "listening_vocab") {
+                         if (lesson.studentAnswers[i] === q.ans) totalScore++;
+                    } else if (lesson.type === "grammar") {
+                         let allBlanksCorrect = true;
+                         q.ans.forEach((ansString, bi) => {
+                             const val = (lesson.studentAnswers[i] && lesson.studentAnswers[i][bi]) || "";
+                             if (!isCorrectText(val, ansString)) allBlanksCorrect = false;
+                         });
+                         if (allBlanksCorrect) totalScore++;
+                    }
+                });
+            });
+
+            // Hiển thị khung điểm ở footer
+            document.getElementById('result-status').innerHTML = `
+                <div class="flex items-center gap-6 bg-indigo-700 text-white px-10 py-4 rounded-2xl shadow-xl border-2 border-white/20">
+                    <div>
+                        <p class="font-bold text-2xl tracking-tight uppercase text-yellow-300 drop-shadow-md">ĐIỂM SỐ: ${totalScore} / ${totalQs}</p>
+                        <p class="text-sm font-bold uppercase opacity-90 mt-1">Đã nộp bài thành công</p>
+                    </div>
+                    <div class="w-px h-12 bg-white/30"></div>
+                    <p class="text-[11px] font-bold uppercase opacity-80 max-w-[150px]">Xem lại lỗi sai có dấu ❌ ở các Tab</p>
+                </div>
+            `;
+            document.getElementById('result-status').classList.remove('hidden');
+
+            emailjs.send('Datha_10090507', 'template_h1hch87', { student_name: name, score: `${totalScore} / ${totalQs}`, test_name: "Session 1 Final" });
+            renderView();
+            document.getElementById('result-status').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        window.onload = () => renderView();
+    </script>
+</body>
+</html>
